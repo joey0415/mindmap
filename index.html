@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>心智圖教學記憶工具（線上協作＋多語＋錄音轉文字 v2.6）</title>
+  <title>心智圖教學記憶工具（線上協作＋多語＋錄音轉文字 v2.7）</title>
   <!-- Firebase SDK 改為僅於線上 http/https 環境動態載入，本機離線啟動 0 延遲 -->
   <style>
     * { box-sizing: border-box; }
@@ -952,7 +952,7 @@
     }
     .status-pill.local-saved { background: rgba(13, 148, 136, 0.92); }
 
-    /* v2.6 錄音轉文字（STT）樣式 */
+    /* v2.7 錄音轉文字（STT）樣式 */
     .stt-box {
       margin-top: 12px;
       padding: 12px;
@@ -997,7 +997,7 @@
       user-select: none;
     }
 
-    /* v2.6 右下角修改者 42x42 照片與 YouTube 頻道卡片（畫布＋大廳、桌面＋網頁皆顯示） */
+    /* v2.7 右下角修改者 42x42 照片與 YouTube 頻道卡片（畫布＋大廳、桌面＋網頁皆顯示） */
     .modifier-card {
       display: flex;
       align-items: center;
@@ -1041,7 +1041,7 @@
       z-index: 3010;
     }
 
-    /* v2.6 個人雲端作業房卡片與分區標題 */
+    /* v2.7 個人雲端作業房卡片與分區標題 */
     .room-section-label {
       grid-column: 1 / -1;
       font-size: 12.5px;
@@ -1068,7 +1068,7 @@
       gap: 6px;
     }
 
-    /* v2.6 思考歷程「縮時重播」控制列與節點彈出動畫 */
+    /* v2.7 思考歷程「縮時重播」控制列與節點彈出動畫 */
     #replay_bar {
       position: fixed;
       bottom: 54px;
@@ -1142,7 +1142,7 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
-    /* v2.6 排版風格下拉選單與迴紋針防呆樣式 */
+    /* v2.7 排版風格下拉選單與迴紋針防呆樣式 */
     #layout_style_switcher {
       padding: 5px 10px;
       border-radius: 16px;
@@ -1185,6 +1185,281 @@
       margin-right: 6px;
       flex-shrink: 0;
     }
+
+    /* v2.7 節點測速徽章與測速碼錶彈窗 */
+    .mm-speed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 5px;
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: bold;
+      background: rgba(15, 23, 42, 0.78);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      vertical-align: middle;
+      cursor: pointer;
+    }
+    .mm-speed-badge.improved {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.55);
+    }
+    .mm-speed-badge:hover {
+      background: rgba(15, 23, 42, 0.96);
+      transform: scale(1.04);
+    }
+    .mm-node.task-doing {
+      box-shadow: 0 0 0 2.5px #f59e0b, 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    .sw-clock-box {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #38bdf8;
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      border: 1.5px solid #334155;
+    }
+    #sw_display {
+      font-size: 46px;
+      font-weight: bold;
+      font-family: Consolas, 'Segoe UI', monospace;
+      letter-spacing: 2px;
+      line-height: 1.15;
+    }
+    #sw_display.running { color: #4ade80; }
+    .sw-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    .sw-preset-btn {
+      padding: 4px 10px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sw-preset-btn:hover { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .sw-progress-banner {
+      background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 13.5px;
+      color: #0f172a;
+      line-height: 1.55;
+    }
+    #sw_chart_wrap {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .sw-log-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+    .sw-log-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+    .sw-log-list li:last-child { border-bottom: none; }
+
+    /* v2.7 週末進度看板（Kanban 全螢幕覆蓋層） */
+    #kanban_overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      z-index: 2600;
+      display: none;
+      flex-direction: column;
+      padding: 16px 20px;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+    .kb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .kb-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 0 12px;
+    }
+    .kb-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 200px;
+    }
+    .kb-progress-bar {
+      flex: 1;
+      max-width: 260px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .kb-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      border-radius: 8px;
+      transition: width 0.25s ease;
+    }
+    .kb-columns {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      min-height: 0;
+      overflow-x: auto;
+    }
+    @media (max-width: 820px) {
+      .kb-columns { grid-template-columns: 1fr; overflow-y: auto; }
+    }
+    .kb-col {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .kb-col.drag-over {
+      border-color: #38bdf8;
+      background: rgba(30, 58, 138, 0.45);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+    }
+    .kb-col-header {
+      padding: 11px 14px;
+      font-weight: bold;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .kb-col[data-status="todo"] .kb-col-header { background: rgba(37, 99, 235, 0.28); color: #93c5fd; }
+    .kb-col[data-status="doing"] .kb-col-header { background: rgba(217, 119, 6, 0.30); color: #fcd34d; }
+    .kb-col[data-status="done"] .kb-col-header { background: rgba(5, 150, 105, 0.30); color: #6ee7b7; }
+    .kb-count-pill {
+      padding: 2px 9px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      font-size: 12px;
+      color: #fff;
+    }
+    .kb-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .kb-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      border-left: 5px solid #3b82f6;
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.12s;
+    }
+    .kb-card:active { cursor: grabbing; }
+    .kb-card.dragging { opacity: 0.45; transform: scale(0.98); }
+    .kb-card[data-status="doing"] { border-left-color: #f59e0b; }
+    .kb-card[data-status="done"] { border-left-color: #10b981; background: #f0fdf4; }
+    .kb-card-path {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kb-card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .kb-card[data-status="done"] .kb-card-title {
+      text-decoration: line-through;
+      color: #475569;
+    }
+    .kb-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .kb-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #475569;
+      flex-wrap: wrap;
+    }
+    .kb-card-actions {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .kb-mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .kb-mini-btn:hover { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+    .kb-empty-hint {
+      color: #94a3b8;
+      font-size: 13px;
+      text-align: center;
+      padding: 28px 12px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+    }
   </style>
 </head>
 <body class="bg-dark">
@@ -1196,7 +1471,7 @@
         <button type="button" id="btn_open_firebase_wizard" class="btn btn-sm" style="background:#334155;">🔧 Firebase 連線精靈與一鍵打包</button>
         <div id="home_lang_dd" class="flag-dd"></div>
       </div>
-      <h1 id="home_title_h1">🧠 心智圖教學記憶工具（線上＋本機版 v2.6）</h1>
+      <h1 id="home_title_h1">🧠 心智圖教學記憶工具（線上＋本機版 v2.7）</h1>
       <p class="home-sub">支援 GitHub Pages + Firebase 即時共編（4小組＋全班大群組＋8間個人作業房）｜離線單機一樣完整可用</p>
 
       <!-- ☁️ 線上協作大廳 -->
@@ -1258,6 +1533,9 @@
             <button type="button" class="tpl-chip" data-tpl="5w1h">🔍 5W1H 思考法</button>
             <button type="button" class="tpl-chip" data-tpl="vocab">🔤 英文單字記憶樹</button>
             <button type="button" class="tpl-chip" data-tpl="study">📅 專案／讀書計畫</button>
+            <button type="button" class="tpl-chip" data-tpl="game_design">🎮 遊戲／專題企劃樹</button>
+            <button type="button" class="tpl-chip" data-tpl="fishbone">🐟 魚骨圖除錯／因果</button>
+            <button type="button" class="tpl-chip" data-tpl="debate">⚖️ 正反辯論樹</button>
           </div>
         </div>
         <div class="home-actions">
@@ -1313,6 +1591,7 @@
       <option value="org_down">🏛️ 排版：向下架構圖</option>
     </select>
     <button id="pill_reset_layout" class="status-pill" style="background:linear-gradient(45deg,#ec407a,#c2185b);" title="一鍵清除拖歪偏移，立即整理排版歸位並適應視窗">✨ 整理排版</button>
+    <button id="pill_kanban" class="status-pill" style="background:linear-gradient(45deg,#0d9488,#0284c7);font-weight:bold;" title="一鍵切換「待辦／進行中／已完成」週末進度看板（拖曳卡片即時同步）">📋 進度看板</button>
     <button id="pill_drag_mode" class="status-pill" title="切換自由移動或改掛層級">拖曳：自由移動</button>
     <button id="pill_export_scope" class="status-pill" title="切換匯出範圍：全部／僅選取節點與子樹">匯出：全部</button>
     <button id="pill_relation" class="status-pill" title="建立跨分支關聯線（虛線箭頭）">關聯線：關</button>
@@ -1352,7 +1631,17 @@
 
   <!-- 頂部選單 -->
   <div id="top_menu">
-    <button id="btn_new_map" class="btn">新增空白圖</button>
+    <select id="select_canvas_template" class="menu-select" title="選擇教學鷹架範本後點「套用範本」">
+      <option value="blank">📄 範本：空白心智圖</option>
+      <option value="game_design">🎮 範本：遊戲／專題企劃樹</option>
+      <option value="fishbone">🐟 範本：魚骨圖除錯／因果</option>
+      <option value="debate">⚖️ 範本：正反辯論樹</option>
+      <option value="reading">📖 範本：課文分析</option>
+      <option value="5w1h">🔍 範本：5W1H 思考法</option>
+      <option value="vocab">🔤 範本：英文單字記憶樹</option>
+      <option value="study">📅 範本：專案／讀書計畫</option>
+    </select>
+    <button id="btn_new_map" class="btn">套用範本開新圖</button>
     <button id="btn_open_json" class="btn">開啟本機檔</button>
     <input type="file" id="json_file_input" accept=".json" style="display:none;">
     <button id="btn_save_json" class="btn">本機備份檔</button>
@@ -1443,7 +1732,8 @@
       <span class="ctx-dot" style="background:#fff;border:1px solid #94a3b8" data-color="" title="恢復預設色"></span>
     </div>
     <div class="ctx-item" data-ctx="font-lg">🔠 放大字體 / 恢復</div>
-    <div class="ctx-item" data-ctx="task-toggle">☑️ 開啟／關閉任務勾選框</div>
+    <div class="ctx-item" data-ctx="stopwatch-open">⏱️ 測速碼錶與進步紀錄</div>
+    <div class="ctx-item" data-ctx="task-toggle">☑️ 開啟／關閉進度看板任務</div>
     <div class="ctx-item" data-ctx="cloze-pin-toggle">📌 設為手動考題挖空 / 取消</div>
     <div class="ctx-sep"></div>
     <div class="ctx-title">記憶熟練度燈號</div>
@@ -1475,7 +1765,7 @@
     <div id="bottom_right_bar">
       <button id="btn_zoom_indicator" title="目前畫布比例（點擊重設為 100% 並置中）">100%</button>
       <button id="btn_quick_palette" title="切換畫布底圖與節點配色主題">🎨 配色：深色簡報</button>
-      <div id="attribution">線上＋本機版 v2.6｜改編自 <a href="https://kentxchang.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:#ffd54f;text-decoration:none;font-weight:bold;">阿剛老師</a> &amp; excelpython185</div>
+      <div id="attribution">線上＋本機版 v2.7｜改編自 <a href="https://kentxchang.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:#ffd54f;text-decoration:none;font-weight:bold;">阿剛老師</a> &amp; excelpython185</div>
     </div>
   </div>
 
@@ -1567,6 +1857,108 @@
     </div>
   </div>
 
+
+  <!-- ===== v2.7 週末進度看板（待辦／進行中／已完成） ===== -->
+  <div id="kanban_overlay">
+    <div class="kb-header">
+      <div>
+        <h2 id="kb_title" style="margin:0; font-size:21px; color:#f8fafc;">📋 週末進度看板</h2>
+        <div id="kb_subtitle" style="font-size:12.5px; color:#94a3b8; margin-top:2px;">拖曳卡片（或點 ◀ ▶ 按鈕）切換進度狀態，將即時同步到心智圖與雲端房間</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <select id="kb_branch_filter" class="menu-select" title="依主分支篩選看板卡片"></select>
+        <button type="button" id="btn_kb_close" class="btn btn-primary">🗺️ 切回心智圖 (Esc)</button>
+      </div>
+    </div>
+
+    <div class="kb-toolbar">
+      <div class="kb-progress-wrap">
+        <span id="kb_progress_text" style="font-size:13.5px; font-weight:bold; color:#38bdf8;">進度：0 / 0 (0%)</span>
+        <div class="kb-progress-bar"><div id="kb_progress_fill" class="kb-progress-fill" style="width:0%;"></div></div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="btn_kb_import_branch" class="btn btn-warning btn-sm" title="把目前心智圖（或所選分支）底下尚未勾選任務的末梢節點，一鍵加入進度看板">✨ 將分支項目批次加入看板</button>
+        <input type="text" id="kb_quick_add_input" class="modal-input" style="width:200px; padding:5px 10px; font-size:13px;" placeholder="輸入新待辦事項按 Enter...">
+        <button type="button" id="btn_kb_quick_add" class="btn btn-success btn-sm">＋ 新增卡片</button>
+      </div>
+    </div>
+
+    <div class="kb-columns">
+      <div class="kb-col" data-status="todo">
+        <div class="kb-col-header">
+          <span>📋 待辦（To Do）</span>
+          <span class="kb-count-pill" id="kb_cnt_todo">0</span>
+        </div>
+        <div class="kb-list" id="kb_list_todo"></div>
+      </div>
+      <div class="kb-col" data-status="doing">
+        <div class="kb-col-header">
+          <span>🔥 進行中（Doing）</span>
+          <span class="kb-count-pill" id="kb_cnt_doing">0</span>
+        </div>
+        <div class="kb-list" id="kb_list_doing"></div>
+      </div>
+      <div class="kb-col" data-status="done">
+        <div class="kb-col-header">
+          <span>✅ 已完成（Done）</span>
+          <span class="kb-count-pill" id="kb_cnt_done">0</span>
+        </div>
+        <div class="kb-list" id="kb_list_done"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== v2.7 節點專屬「測速碼錶＋進步紀錄」彈窗 ===== -->
+  <div id="stopwatch_modal_overlay" class="modal-overlay">
+    <div class="modal-content" style="max-width:600px;">
+      <h2>⏱️ 節點測速碼錶與進步曲線</h2>
+      <p id="sw_target_label" class="modal-subtitle"></p>
+      <div class="modal-body">
+        <div class="sw-clock-box">
+          <div id="sw_display">00:00.0</div>
+          <div style="margin-top:12px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" id="btn_sw_start" class="btn btn-success">▶ 開始計時</button>
+            <button type="button" id="btn_sw_pause" class="btn btn-warning" disabled>⏸ 暫停</button>
+            <button type="button" id="btn_sw_save" class="btn btn-primary" disabled>💾 停止並記錄成績</button>
+            <button type="button" id="btn_sw_reset" class="btn" style="background:#475569;">🔄 歸零</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:13px; font-weight:bold; color:#334155;">本次練習標籤：</label>
+            <input type="text" id="sw_label_input" class="modal-input" style="flex:1; min-width:160px; padding:6px 9px; font-size:13px;" placeholder="例：看著寫、第一次默寫、第二次默寫">
+          </div>
+          <div class="sw-presets">
+            <button type="button" class="sw-preset-btn" data-sw-preset="看著寫">👀 看著寫</button>
+            <button type="button" class="sw-preset-btn" data-sw-preset="第一次默寫">✍️ 第一次默寫</button>
+            <button type="button" class="sw-preset-btn" data-sw-preset="第二次默寫">⚡ 第二次默寫</button>
+            <button type="button" class="sw-preset-btn" data-sw-preset="第三次默寫">🏆 第三次默寫</button>
+            <button type="button" class="sw-preset-btn" data-sw-preset="獨立挑戰">🚀 獨立挑戰</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px; font-size:12.5px; color:#475569;">
+            <span>手動補登時間：</span>
+            <input type="number" id="sw_manual_min" class="modal-input" min="0" max="180" value="0" style="width:64px; padding:4px 6px; font-size:13px;"> 分
+            <input type="number" id="sw_manual_sec" class="modal-input" min="0" max="59" value="0" style="width:64px; padding:4px 6px; font-size:13px;"> 秒
+            <button type="button" id="btn_sw_manual_add" class="btn btn-sm" style="background:#0ea5e9;">＋ 補登紀錄</button>
+          </div>
+        </div>
+
+        <div id="sw_progress_banner" class="sw-progress-banner" style="display:none;"></div>
+        <div id="sw_chart_wrap"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <strong style="font-size:13.5px; color:#0f172a;">📈 歷次測速紀錄：</strong>
+          <button type="button" id="btn_sw_clear_all" class="btn btn-danger btn-sm" style="display:none;">清空全部紀錄</button>
+        </div>
+        <ul id="sw_log_list" class="sw-log-list"></ul>
+      </div>
+      <div class="modal-buttons">
+        <button type="button" id="btn_close_stopwatch" class="btn">完成關閉</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 逐層展開控制列 -->
   <div id="step_bar">
     <span>🌱 逐層展開模式（按空白鍵長出下一節點）</span>
@@ -1575,7 +1967,7 @@
     <button class="timer-mini-btn" id="btn_step_all">全部展開</button>
     <button class="timer-mini-btn danger" id="btn_step_exit">結束</button>
   </div>
-  <!-- v2.6 思考歷程「縮時重播」控制列 -->
+  <!-- v2.7 思考歷程「縮時重播」控制列 -->
   <div id="replay_bar">
     <div class="replay-top-row">
       <div style="display:flex; align-items:center; gap:8px;">
@@ -1708,10 +2100,24 @@
 
         <div id="admin_inroom_actions" style="display:none; margin-top:12px; padding:12px; background:#fffbeb; border:1.5px solid #fcd34d; border-radius:10px;">
           <div style="font-weight:bold; font-size:13.5px; color:#92400e; margin-bottom:8px;">⚡ 課堂進階派發與彙整工具（目前所在房間：<span id="admin_cur_room_name"></span>）</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
             <button type="button" id="btn_dispatch_to_4" class="btn btn-primary btn-sm">📤 派發目前心智圖到第 1～4 組</button>
             <button type="button" id="btn_dispatch_to_personal" class="btn btn-sm" style="background:linear-gradient(45deg,#0d9488,#0f766e);">📓 派發目前心智圖到全部個人作業房</button>
             <button type="button" id="btn_merge_from_4" class="btn btn-success btn-sm">📥 彙整第 1～4 組成果到此圖</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding-top:8px; border-top:1px dashed #f59e0b;">
+            <span style="font-size:12.5px; font-weight:bold; color:#92400e;">📚 一鍵派發教學鷹架範本：</span>
+            <select id="admin_dispatch_tpl_select" class="modal-input" style="width:auto; padding:5px 9px; font-size:12.5px;">
+              <option value="game_design">🎮 遊戲／專題設計企劃樹</option>
+              <option value="fishbone">🐟 魚骨圖除錯／因果分析</option>
+              <option value="debate">⚖️ 正反辯論樹</option>
+              <option value="reading">📖 課文分析</option>
+              <option value="5w1h">🔍 5W1H 思考法</option>
+              <option value="vocab">🔤 英文單字記憶樹</option>
+              <option value="study">📅 專案／讀書計畫</option>
+              <option value="blank">📄 空白心智圖</option>
+            </select>
+            <button type="button" id="btn_dispatch_tpl_to_4" class="btn btn-warning btn-sm">🚀 派發此範本至第 1～4 組</button>
           </div>
         </div>
       </div>
@@ -1798,7 +2204,7 @@
   <!-- 彈窗：分頁式系統設定與操作說明中心 -->
   <div id="sys_settings_modal_overlay" class="modal-overlay">
     <div class="modal-content" style="max-width:860px;">
-      <h2>⚙️ 系統設定與操作說明中心（v2.6）</h2>
+      <h2>⚙️ 系統設定與操作說明中心（v2.7）</h2>
       <div class="center-tabs">
         <button type="button" class="center-tab-btn active" data-ctab="settings">⚙️ 系統預設與介面</button>
         <button type="button" class="center-tab-btn" data-ctab="guide">📖 功能速查</button>
@@ -1875,6 +2281,7 @@
             <div id="lbl_sys_ui_toggles" style="font-weight:bold; font-size:13.5px; color:#1e293b; margin-bottom:8px;">🧩 外層狀態列按鈕顯示開關：</div>
             <div class="ui-toggle-grid">
               <label><input type="checkbox" data-ui-key="layout" checked> <span>🧭 排版選單與整理鈕</span></label>
+              <label><input type="checkbox" data-ui-key="kanban" checked> <span>📋 週末進度看板鈕</span></label>
               <label><input type="checkbox" data-ui-key="drag" checked> <span id="lbl_ui_drag">拖曳模式鈕</span></label>
               <label><input type="checkbox" data-ui-key="exportScope" checked> <span id="lbl_ui_exportScope">匯出範圍鈕</span></label>
               <label><input type="checkbox" data-ui-key="relation" checked> <span id="lbl_ui_relation">跨分支關聯線鈕</span></label>
@@ -1934,7 +2341,7 @@
     </div>
   </div>
 
-  <!-- 彈窗：錄音、播放與語音轉文字（v2.6） -->
+  <!-- 彈窗：錄音、播放與語音轉文字（v2.7） -->
   <div id="audio_modal_overlay" class="modal-overlay">
     <div class="modal-content" style="max-width:650px;">
       <h2 id="audio_modal_title">🎙️ 節點語音錄音與轉文字</h2>
@@ -2122,7 +2529,7 @@
     </div>
   </div>
 
-  <!-- 彈窗：附件（v2.6 自動偵測桌面版／網頁版：網頁版引導學生使用自己 Google 雲端硬碟連結並防呆） -->
+  <!-- 彈窗：附件（v2.7 自動偵測桌面版／網頁版：網頁版引導學生使用自己 Google 雲端硬碟連結並防呆） -->
   <div id="attachment_modal_overlay" class="modal-overlay">
     <div class="modal-content" style="max-width:630px;">
       <h2 id="attachment_modal_title">📎 連結文件（Google 雲端硬碟／簡報／PDF）</h2>
@@ -2382,6 +2789,14 @@ service cloud.firestore {
   let replayRevealedIds = new Set();
   let replayCurrentId = null;
   let replayTimer = null;
+  // v2.7 節點測速碼錶與進度看板狀態
+  let swTargetNodeId = null;
+  let swRunning = false;
+  let swStartMs = 0;
+  let swElapsedMs = 0;
+  let swInterval = null;
+  let kanbanFilterBranchId = 'all';
+  let kanbanDragNodeId = null;
   let ctrlClozeEnabled = localStorage.getItem(STORAGE_KEY_CTRL_CLOZE) !== 'off';
   let userLangPref = localStorage.getItem(STORAGE_KEY_LANG) || 'auto';
   let seniorMode = localStorage.getItem(STORAGE_KEY_SENIOR) === 'on';
@@ -2453,8 +2868,8 @@ service cloud.firestore {
 
   const BASE_EN = {
     langName: "English", auto_label: "Auto-Detect",
-    docTitle: "MindMap Teaching & Memory Studio (Online + Offline v2.6)",
-    homeTitle: "🧠 MindMap Teaching & Memory Studio (v2.6)",
+    docTitle: "MindMap Teaching & Memory Studio (Online + Offline v2.7)",
+    homeTitle: "🧠 MindMap Teaching & Memory Studio (v2.7)",
     homeSub: "GitHub Pages + Firebase Live Collaboration (4 Groups + Class) | 100% Offline Ready",
     btnWizard: "🔧 Firebase Setup Wizard",
     btnGoogleLogin: "Sign in with Google to Join Rooms",
@@ -2497,7 +2912,7 @@ service cloud.firestore {
     shape_pill: "Level Shape: Pill", shape_underline: "Level Shape: Underline", shape_dashed: "Level Shape: Dashed",
     exp_all: "Export: Entire Map", exp_sub: "Export: Selected Subtree",
     pal_prefix: "🎨 Theme: ",
-    sys_title: "⚙️ Settings & Help Center (v2.6)",
+    sys_title: "⚙️ Settings & Help Center (v2.7)",
     tab_settings: "⚙️ Preferences & UI", tab_guide: "📖 Feature Guide", tab_shortcuts: "⌨️ Shortcuts & Tips",
     lbl_sys_lang: "🌐 Interface Language:", lbl_sys_draw_exit: "✏️ On Exit Pen Mode:",
     lbl_sys_palette: "🎨 Default Canvas Theme:", lbl_sys_drag_mode: "🖱️ Default Node Drag Mode:",
@@ -2506,7 +2921,7 @@ service cloud.firestore {
     btn_sys_open_tts: "🗣️ Voice & Speed Settings (TTS)",
     lbl_sys_ui_toggles: "🧩 Top Status Bar Button Visibility:",
     btn_sys_reset_all: "🔄 Factory Reset", btn_sys_save_close: "Save & Close",
-    shortcut_hint: "v2.6 | Arrows ↑↓←→ Navigate | Right-Click Menu | F8 Blank | F9 Zen | Ctrl+F Search | 🎙️ Voice-to-Text",
+    shortcut_hint: "v2.7 | Arrows ↑↓←→ Navigate | Right-Click Menu | F8 Blank | F9 Zen | Ctrl+F Search | 🎙️ Voice-to-Text",
     msg_cloze_pinned: "📌 Pinned for manual Cloze quiz", msg_cloze_unpinned: "Removed manual Cloze pin", msg_cloze_rehidden: "🙈 Node hidden again",
     audio_title: "🎙️ Node Voice Recording & Speech-to-Text",
     btn_audio_start: "⏺ Record", btn_audio_stop: "⏹ Stop", btn_stt_only: "🗣️ Dictate Only",
@@ -2516,14 +2931,16 @@ service cloud.firestore {
     mod_title: "Modified by: excelpython185", mod_yt: "▶ YouTube Channel",
     pill_replay: "▶️ Replay", btn_export_report: "📄 Project Report",
     pill_reset_layout: "✨ Auto Layout",
-    lay_mindmap: "🧭 Layout: Mind Map", lay_logic_right: "🌲 Layout: Logic Tree", lay_org_down: "🏛️ Layout: Org Chart"
+    lay_mindmap: "🧭 Layout: Mind Map", lay_logic_right: "🌲 Layout: Logic Tree", lay_org_down: "🏛️ Layout: Org Chart",
+    pill_kanban: "📋 Kanban",
+    tpl_game_design: "🎮 Game / Project Tree", tpl_fishbone: "🐟 Fishbone Debug / Cause", tpl_debate: "⚖️ Pro / Con Debate"
   };
 
   const I18N_RAW = {
     "zh-TW": {
       langName: "繁體中文", auto_label: "自動偵測 (Auto)",
-      docTitle: "心智圖教學記憶工具（線上協作＋多語＋錄音轉文字 v2.6）",
-      homeTitle: "🧠 心智圖教學記憶工具（線上＋本機版 v2.6）",
+      docTitle: "心智圖教學記憶工具（線上協作＋多語＋錄音轉文字 v2.7）",
+      homeTitle: "🧠 心智圖教學記憶工具（線上＋本機版 v2.7）",
       homeSub: "支援 GitHub Pages + Firebase 即時共編（4小組＋全班大群組）｜離線單機一樣完整可用",
       btnWizard: "🔧 Firebase 連線精靈與一鍵打包",
       btnGoogleLogin: "使用 Google 帳號登入線上房間",
@@ -2566,7 +2983,7 @@ service cloud.firestore {
       shape_pill: "同層形狀：膠囊圓弧", shape_underline: "同層形狀：極簡底線", shape_dashed: "同層形狀：虛線框",
       exp_all: "匯出：整份心智圖", exp_sub: "匯出：僅選取節點與子樹",
       pal_prefix: "🎨 配色：",
-      sys_title: "⚙️ 系統設定與操作說明中心（v2.6）",
+      sys_title: "⚙️ 系統設定與操作說明中心（v2.7）",
       tab_settings: "⚙️ 系統預設與介面", tab_guide: "📖 功能速查", tab_shortcuts: "⌨️ 快捷鍵與滑鼠密技",
       lbl_sys_lang: "🌐 介面語言（Language）：", lbl_sys_draw_exit: "✏️ 離開畫筆時的預設行為：",
       lbl_sys_palette: "🎨 預設畫布配色主題：", lbl_sys_drag_mode: "🖱️ 預設節點拖曳模式：",
@@ -2575,7 +2992,7 @@ service cloud.firestore {
       btn_sys_open_tts: "🗣️ 調整語音朗讀（男／女聲／語速）",
       lbl_sys_ui_toggles: "🧩 外層狀態列按鈕顯示開關：",
       btn_sys_reset_all: "🔄 恢復出廠預設", btn_sys_save_close: "儲存並關閉",
-      shortcut_hint: "v2.6｜方向鍵 ↑↓←→ 導覽｜右鍵開選單｜F8 遮屏｜F9 純淨｜Ctrl+F 搜尋｜🎙️ 錄音轉文字",
+      shortcut_hint: "v2.7｜方向鍵 ↑↓←→ 導覽｜右鍵開選單｜F8 遮屏｜F9 純淨｜Ctrl+F 搜尋｜🎙️ 錄音轉文字",
       msg_cloze_pinned: "📌 已指定為手動考題挖空", msg_cloze_unpinned: "已取消手動考題挖空", msg_cloze_rehidden: "🙈 已重新蓋回此節點",
       audio_title: "🎙️ 節點語音錄音與轉文字",
       btn_audio_start: "⏺ 開始錄音", btn_audio_stop: "⏹ 停止錄音", btn_stt_only: "🗣️ 純語音打字",
@@ -2585,12 +3002,14 @@ service cloud.firestore {
       mod_title: "修改者：excelpython185", mod_yt: "▶ YouTube 軟體創作頻道",
       pill_replay: "▶️ 縮時重播", btn_export_report: "📄 成果報告書",
       pill_reset_layout: "✨ 整理排版",
-      lay_mindmap: "🧭 排版：左右心智圖", lay_logic_right: "🌲 排版：向右邏輯樹", lay_org_down: "🏛️ 排版：向下架構圖"
+      lay_mindmap: "🧭 排版：左右心智圖", lay_logic_right: "🌲 排版：向右邏輯樹", lay_org_down: "🏛️ 排版：向下架構圖",
+      pill_kanban: "📋 進度看板",
+      tpl_game_design: "🎮 遊戲／專題企劃樹", tpl_fishbone: "🐟 魚骨圖除錯／因果", tpl_debate: "⚖️ 正反辯論樹"
     },
     "zh-CN": {
       langName: "简体中文", auto_label: "自动检测 (Auto)",
-      docTitle: "思维导图教学记忆工具（在线协作＋多语＋录音转文字 v2.6）",
-      homeTitle: "🧠 思维导图教学记忆工具（在线＋本地版 v2.6）",
+      docTitle: "思维导图教学记忆工具（在线协作＋多语＋录音转文字 v2.7）",
+      homeTitle: "🧠 思维导图教学记忆工具（在线＋本地版 v2.7）",
       homeSub: "支持 GitHub Pages + Firebase 实时共编（4小组＋全班大群组）｜离线单机同样完整可用",
       btnWizard: "🔧 Firebase 连接向导与一键打包",
       btnGoogleLogin: "使用 Google 账号登录在线房间",
@@ -2633,7 +3052,7 @@ service cloud.firestore {
       shape_pill: "同层形状：胶囊圆弧", shape_underline: "同层形状：极简底线", shape_dashed: "同层形状：虚线框",
       exp_all: "导出：整份思维导图", exp_sub: "导出：仅选中节点与子树",
       pal_prefix: "🎨 配色：",
-      sys_title: "⚙️ 系统设置与操作说明中心（v2.6）",
+      sys_title: "⚙️ 系统设置与操作说明中心（v2.7）",
       tab_settings: "⚙️ 系统默认与界面", tab_guide: "📖 功能速查", tab_shortcuts: "⌨️ 快捷键与鼠标技巧",
       lbl_sys_lang: "🌐 界面语言（Language）：", lbl_sys_draw_exit: "✏️ 退出画笔时的默认行为：",
       lbl_sys_palette: "🎨 默认画布配色主题：", lbl_sys_drag_mode: "🖱️ 默认节点拖拽模式：",
@@ -2642,7 +3061,7 @@ service cloud.firestore {
       btn_sys_open_tts: "🗣️ 调整语音朗读（男／女声／语速）",
       lbl_sys_ui_toggles: "🧩 外层状态栏按钮显示开关：",
       btn_sys_reset_all: "🔄 恢复出厂默认", btn_sys_save_close: "保存并关闭",
-      shortcut_hint: "v2.6｜方向键 ↑↓←→ 导航｜右键开菜单｜F8 遮屏｜F9 纯净｜Ctrl+F 搜索｜🎙️ 录音转文字",
+      shortcut_hint: "v2.7｜方向键 ↑↓←→ 导航｜右键开菜单｜F8 遮屏｜F9 纯净｜Ctrl+F 搜索｜🎙️ 录音转文字",
       msg_cloze_pinned: "📌 已指定为手动考题挖空", msg_cloze_unpinned: "已取消手动考题挖空", msg_cloze_rehidden: "🙈 已重新盖回此节点",
       audio_title: "🎙️ 节点语音录音与转文字",
       btn_audio_start: "⏺ 开始录音", btn_audio_stop: "⏹ 停止录音", btn_stt_only: "🗣️ 纯语音打字",
@@ -2652,13 +3071,15 @@ service cloud.firestore {
       mod_title: "修改者：excelpython185", mod_yt: "▶ YouTube 软件创作频道",
       pill_replay: "▶️ 延时重播", btn_export_report: "📄 成果报告书",
       pill_reset_layout: "✨ 整理排版",
-      lay_mindmap: "🧭 排版：左右导图", lay_logic_right: "🌲 排版：向右逻辑树", lay_org_down: "🏛️ 排版：向下架构图"
+      lay_mindmap: "🧭 排版：左右导图", lay_logic_right: "🌲 排版：向右逻辑树", lay_org_down: "🏛️ 排版：向下架构图",
+      pill_kanban: "📋 进度看板",
+      tpl_game_design: "🎮 游戏／专题企划树", tpl_fishbone: "🐟 鱼骨图排错／因果", tpl_debate: "⚖️ 正反辩论树"
     },
     "en": {},
     "ja": {
       langName: "日本語", auto_label: "自動検出 (Auto)",
-      docTitle: "マインドマップ学習・協働ツール (v2.6)",
-      homeTitle: "🧠 マインドマップ学習・協働ツール (v2.6)",
+      docTitle: "マインドマップ学習・協働ツール (v2.7)",
+      homeTitle: "🧠 マインドマップ学習・協働ツール (v2.7)",
       homeSub: "GitHub Pages + Firebase リアルタイム共同編集｜オフライン単体利用にも対応",
       btnWizard: "🔧 Firebase 接続設定", btnGoogleLogin: "Google アカウントでログイン",
       linkEmailLogin: "メール／パスワードでログイン",
@@ -2683,7 +3104,7 @@ service cloud.firestore {
       btn_open_md_import: "MD読込", btn_export_md: "MD出力", btn_download_html: "HTML保存", btn_download_png: "PNG保存",
       btn_download_worksheet: "📄 穴埋めシート", btn_export_anki: "🃏 Anki出力", btn_print_handout: "🖨️ A4プリント", btn_copy_ai_prompt: "✨ AIプロンプト",
       btn_reset_layout: "整列", btn_fit_screen: "画面に合わせる", btn_reset_view: "視点リセット", btn_search_open: "検索", btn_sys_settings_top: "⚙️ 設定", btn_help: "ヘルプ",
-      pal_prefix: "🎨 配色：", sys_title: "⚙️ システム設定＆ヘルプ（v2.6）",
+      pal_prefix: "🎨 配色：", sys_title: "⚙️ システム設定＆ヘルプ（v2.7）",
       tab_settings: "⚙️ 基本設定・UI", tab_guide: "📖 機能ガイド", tab_shortcuts: "⌨️ ショートカット",
       btn_sys_reset_all: "🔄 初期化", btn_sys_save_close: "保存して閉じる",
       audio_title: "🎙️ 音声録音＆文字起こし", btn_audio_start: "⏺ 録音開始", btn_audio_stop: "⏹ 停止", btn_stt_only: "🗣️ 音声入力のみ",
@@ -2692,8 +3113,8 @@ service cloud.firestore {
     },
     "ko": {
       langName: "한국어", auto_label: "자동 감지 (Auto)",
-      docTitle: "마인드맵 학습·협업 도구 (v2.6)",
-      homeTitle: "🧠 마인드맵 학습·협업 도구 (v2.6)",
+      docTitle: "마인드맵 학습·협업 도구 (v2.7)",
+      homeTitle: "🧠 마인드맵 학습·협업 도구 (v2.7)",
       homeSub: "GitHub Pages + Firebase 실시간 공동편집｜오프라인 단독 실행 지원",
       btnWizard: "🔧 Firebase 연결 설정", btnGoogleLogin: "Google 계정으로 로그인",
       tplBarTitle: "📚 템플릿 선택:", tpl_blank: "📄 빈 맵", tpl_reading: "📖 지문 분석",
@@ -2716,22 +3137,22 @@ service cloud.firestore {
       btn_undo: "↩ 실행취소", btn_redo: "↪ 다시실행", btn_open_palette: "🎨 테마",
       btn_open_md_import: "MD 가져오기", btn_export_md: "MD 내보내기", btn_download_html: "HTML 저장", btn_download_png: "PNG 저장",
       btn_download_worksheet: "📄 빈칸 학습지", btn_export_anki: "🃏 Anki 내보내기", btn_print_handout: "🖨️ A4 유인물", btn_copy_ai_prompt: "✨ AI 프롬프트",
-      pal_prefix: "🎨 테마: ", sys_title: "⚙️ 설정 및 도움말 센터 (v2.6)",
+      pal_prefix: "🎨 테마: ", sys_title: "⚙️ 설정 및 도움말 센터 (v2.7)",
       tab_settings: "⚙️ 기본 설정", tab_guide: "📖 기능 안내", tab_shortcuts: "⌨️ 단축키",
       btn_sys_reset_all: "🔄 초기화", btn_sys_save_close: "저장 및 닫기",
       audio_title: "🎙️ 음성 녹음 및 텍스트 변환", btn_audio_start: "⏺ 녹음 시작", btn_audio_stop: "⏹ 정지", btn_stt_only: "🗣️ 음성 받아쓰기",
       btn_ai_transcribe: "✨ AI 텍스트 변환", btn_ai_children: "🌿 AI 하위노드 생성",
       btn_stt_to_note: "📝 메모에 저장", btn_stt_to_topic: "🏷️ 노드 텍스트로 적용", btn_stt_split: "🌿 문장별 분리", btn_stt_copy: "📋 복사"
     },
-    "pt": { langName: "Português", auto_label: "Detectar idioma (Auto)", homeTitle: "🧠 Mapa Mental Estudo & Colaboração (v2.6)", btnGoogleLogin: "Entrar com Google", pill_home: "🏠 Início", pill_draw: "✏️ Caneta", pill_teach: "🎓 Ferramentas ▾", pill_teach_open: "🎓 Ferramentas ▴", pill_senior: "🔍 Texto Grande", pill_settings: "⚙️ Config", pill_authors_off: "🏷️ Autores: OFF", pill_authors_on: "🏷️ Autores: ON", pill_author_stats: "📊 Contribuições", audio_title: "🎙️ Gravação e Transcrição de Voz", btn_sys_save_close: "Salvar e Fechar" },
-    "es": { langName: "Español", auto_label: "Detectar idioma (Auto)", homeTitle: "🧠 Mapa Mental Estudio y Colaboración (v2.6)", btnGoogleLogin: "Iniciar sesión con Google", pill_home: "🏠 Inicio", pill_draw: "✏️ Lápiz", pill_teach: "🎓 Herramientas ▾", pill_teach_open: "🎓 Herramientas ▴", pill_senior: "🔍 Texto Grande", pill_settings: "⚙️ Ajustes", pill_authors_off: "🏷️ Autores: OFF", pill_authors_on: "🏷️ Autores: ON", pill_author_stats: "📊 Aportes", audio_title: "🎙️ Grabación y Transcripción de Voz", btn_sys_save_close: "Guardar y Cerrar" },
-    "fr": { langName: "Français", auto_label: "Détection auto (Auto)", homeTitle: "🧠 Carte Mentale Étude & Collaboration (v2.6)", btnGoogleLogin: "Connexion avec Google", pill_home: "🏠 Accueil", pill_draw: "✏️ Stylo", pill_teach: "🎓 Outils ▾", pill_teach_open: "🎓 Outils ▴", pill_senior: "🔍 Grand Texte", pill_settings: "⚙️ Paramètres", pill_authors_off: "🏷️ Auteurs: OFF", pill_authors_on: "🏷️ Auteurs: ON", pill_author_stats: "📊 Contributions", audio_title: "🎙️ Enregistrement & Transcription Vocale", btn_sys_save_close: "Enregistrer" },
-    "de": { langName: "Deutsch", auto_label: "Automatisch (Auto)", homeTitle: "🧠 MindMap Lern- & Teamtool (v2.6)", btnGoogleLogin: "Mit Google anmelden", pill_home: "🏠 Start", pill_draw: "✏️ Stift", pill_teach: "🎓 Lehrtools ▾", pill_teach_open: "🎓 Lehrtools ▴", pill_senior: "🔍 Große Schrift", pill_settings: "⚙️ Optionen", pill_authors_off: "🏷️ Autoren: AUS", pill_authors_on: "🏷️ Autoren: AN", pill_author_stats: "📊 Beiträge", audio_title: "🎙️ Sprachaufnahme & Transkription", btn_sys_save_close: "Speichern" },
-    "id": { langName: "Bahasa Indonesia", auto_label: "Deteksi otomatis (Auto)", homeTitle: "🧠 MindMap Belajar & Kolaborasi (v2.6)", btnGoogleLogin: "Masuk dengan Google", pill_home: "🏠 Beranda", pill_draw: "✏️ Pena", pill_teach: "🎓 Alat Ajar ▾", pill_teach_open: "🎓 Alat Ajar ▴", pill_senior: "🔍 Teks Besar", pill_settings: "⚙️ Setelan", pill_authors_off: "🏷️ Penulis: OFF", pill_authors_on: "🏷️ Penulis: ON", pill_author_stats: "📊 Kontribusi", audio_title: "🎙️ Rekam Suara & Transkripsi", btn_sys_save_close: "Simpan & Tutup" },
-    "vi": { langName: "Tiếng Việt", auto_label: "Tự động phát hiện (Auto)", homeTitle: "🧠 Sơ Đồ Tư Duy Cộng Tác (v2.6)", btnGoogleLogin: "Đăng nhập bằng Google", pill_home: "🏠 Trang chủ", pill_draw: "✏️ Bút vẽ", pill_teach: "🎓 Công cụ ▾", pill_teach_open: "🎓 Công cụ ▴", pill_senior: "🔍 Chữ lớn", pill_settings: "⚙️ Cài đặt", pill_authors_off: "🏷️ Tác giả: TẮT", pill_authors_on: "🏷️ Tác giả: BẬT", pill_author_stats: "📊 Đóng góp", audio_title: "🎙️ Ghi âm & Chuyển giọng nói thành văn bản", btn_sys_save_close: "Lưu & Đóng" },
-    "it": { langName: "Italiano", auto_label: "Rilevamento auto (Auto)", homeTitle: "🧠 Mappa Mentale Studio & Team (v2.6)", btnGoogleLogin: "Accedi con Google", pill_home: "🏠 Home", pill_draw: "✏️ Penna", pill_teach: "🎓 Strumenti ▾", pill_teach_open: "🎓 Strumenti ▴", pill_senior: "🔍 Testo Grande", pill_settings: "⚙️ Impostazioni", pill_authors_off: "🏷️ Autori: OFF", pill_authors_on: "🏷️ Autori: ON", pill_author_stats: "📊 Contributi", audio_title: "🎙️ Registrazione e Trascrizione Vocale", btn_sys_save_close: "Salva e Chiudi" },
-    "ru": { langName: "Русский", auto_label: "Автоопределение (Auto)", homeTitle: "🧠 Интеллект-карты для команды (v2.6)", btnGoogleLogin: "Войти через Google", pill_home: "🏠 Главная", pill_draw: "✏️ Перо", pill_teach: "🎓 Инструменты ▾", pill_teach_open: "🎓 Инструменты ▴", pill_senior: "🔍 Крупный шрифт", pill_settings: "⚙️ Настройки", pill_authors_off: "🏷️ Авторы: ВЫКЛ", pill_authors_on: "🏷️ Авторы: ВКЛ", pill_author_stats: "📊 Вклад", audio_title: "🎙️ Запись голоса и расшифровка", btn_sys_save_close: "Сохранить" },
-    "th": { langName: "ไทย", auto_label: "ตรวจจับอัตโนมัติ (Auto)", homeTitle: "🧠 แผนผังความคิดออนไลน์ร่วมกัน (v2.6)", btnGoogleLogin: "เข้าสู่ระบบด้วย Google", pill_home: "🏠 หน้าแรก", pill_draw: "✏️ ปากกา", pill_teach: "🎓 เครื่องมือ ▾", pill_teach_open: "🎓 เครื่องมือ ▴", pill_senior: "🔍 ตัวอักษรใหญ่", pill_settings: "⚙️ ตั้งค่า", pill_authors_off: "🏷️ ผู้สร้าง: ปิด", pill_authors_on: "🏷️ ผู้สร้าง: เปิด", pill_author_stats: "📊 สถิติการมีส่วนร่วม", audio_title: "🎙️ บันทึกเสียงและแปลงเป็นข้อความ", btn_sys_save_close: "บันทึกและปิด" }
+    "pt": { langName: "Português", auto_label: "Detectar idioma (Auto)", homeTitle: "🧠 Mapa Mental Estudo & Colaboração (v2.7)", btnGoogleLogin: "Entrar com Google", pill_home: "🏠 Início", pill_draw: "✏️ Caneta", pill_teach: "🎓 Ferramentas ▾", pill_teach_open: "🎓 Ferramentas ▴", pill_senior: "🔍 Texto Grande", pill_settings: "⚙️ Config", pill_authors_off: "🏷️ Autores: OFF", pill_authors_on: "🏷️ Autores: ON", pill_author_stats: "📊 Contribuições", audio_title: "🎙️ Gravação e Transcrição de Voz", btn_sys_save_close: "Salvar e Fechar" },
+    "es": { langName: "Español", auto_label: "Detectar idioma (Auto)", homeTitle: "🧠 Mapa Mental Estudio y Colaboración (v2.7)", btnGoogleLogin: "Iniciar sesión con Google", pill_home: "🏠 Inicio", pill_draw: "✏️ Lápiz", pill_teach: "🎓 Herramientas ▾", pill_teach_open: "🎓 Herramientas ▴", pill_senior: "🔍 Texto Grande", pill_settings: "⚙️ Ajustes", pill_authors_off: "🏷️ Autores: OFF", pill_authors_on: "🏷️ Autores: ON", pill_author_stats: "📊 Aportes", audio_title: "🎙️ Grabación y Transcripción de Voz", btn_sys_save_close: "Guardar y Cerrar" },
+    "fr": { langName: "Français", auto_label: "Détection auto (Auto)", homeTitle: "🧠 Carte Mentale Étude & Collaboration (v2.7)", btnGoogleLogin: "Connexion avec Google", pill_home: "🏠 Accueil", pill_draw: "✏️ Stylo", pill_teach: "🎓 Outils ▾", pill_teach_open: "🎓 Outils ▴", pill_senior: "🔍 Grand Texte", pill_settings: "⚙️ Paramètres", pill_authors_off: "🏷️ Auteurs: OFF", pill_authors_on: "🏷️ Auteurs: ON", pill_author_stats: "📊 Contributions", audio_title: "🎙️ Enregistrement & Transcription Vocale", btn_sys_save_close: "Enregistrer" },
+    "de": { langName: "Deutsch", auto_label: "Automatisch (Auto)", homeTitle: "🧠 MindMap Lern- & Teamtool (v2.7)", btnGoogleLogin: "Mit Google anmelden", pill_home: "🏠 Start", pill_draw: "✏️ Stift", pill_teach: "🎓 Lehrtools ▾", pill_teach_open: "🎓 Lehrtools ▴", pill_senior: "🔍 Große Schrift", pill_settings: "⚙️ Optionen", pill_authors_off: "🏷️ Autoren: AUS", pill_authors_on: "🏷️ Autoren: AN", pill_author_stats: "📊 Beiträge", audio_title: "🎙️ Sprachaufnahme & Transkription", btn_sys_save_close: "Speichern" },
+    "id": { langName: "Bahasa Indonesia", auto_label: "Deteksi otomatis (Auto)", homeTitle: "🧠 MindMap Belajar & Kolaborasi (v2.7)", btnGoogleLogin: "Masuk dengan Google", pill_home: "🏠 Beranda", pill_draw: "✏️ Pena", pill_teach: "🎓 Alat Ajar ▾", pill_teach_open: "🎓 Alat Ajar ▴", pill_senior: "🔍 Teks Besar", pill_settings: "⚙️ Setelan", pill_authors_off: "🏷️ Penulis: OFF", pill_authors_on: "🏷️ Penulis: ON", pill_author_stats: "📊 Kontribusi", audio_title: "🎙️ Rekam Suara & Transkripsi", btn_sys_save_close: "Simpan & Tutup" },
+    "vi": { langName: "Tiếng Việt", auto_label: "Tự động phát hiện (Auto)", homeTitle: "🧠 Sơ Đồ Tư Duy Cộng Tác (v2.7)", btnGoogleLogin: "Đăng nhập bằng Google", pill_home: "🏠 Trang chủ", pill_draw: "✏️ Bút vẽ", pill_teach: "🎓 Công cụ ▾", pill_teach_open: "🎓 Công cụ ▴", pill_senior: "🔍 Chữ lớn", pill_settings: "⚙️ Cài đặt", pill_authors_off: "🏷️ Tác giả: TẮT", pill_authors_on: "🏷️ Tác giả: BẬT", pill_author_stats: "📊 Đóng góp", audio_title: "🎙️ Ghi âm & Chuyển giọng nói thành văn bản", btn_sys_save_close: "Lưu & Đóng" },
+    "it": { langName: "Italiano", auto_label: "Rilevamento auto (Auto)", homeTitle: "🧠 Mappa Mentale Studio & Team (v2.7)", btnGoogleLogin: "Accedi con Google", pill_home: "🏠 Home", pill_draw: "✏️ Penna", pill_teach: "🎓 Strumenti ▾", pill_teach_open: "🎓 Strumenti ▴", pill_senior: "🔍 Testo Grande", pill_settings: "⚙️ Impostazioni", pill_authors_off: "🏷️ Autori: OFF", pill_authors_on: "🏷️ Autori: ON", pill_author_stats: "📊 Contributi", audio_title: "🎙️ Registrazione e Trascrizione Vocale", btn_sys_save_close: "Salva e Chiudi" },
+    "ru": { langName: "Русский", auto_label: "Автоопределение (Auto)", homeTitle: "🧠 Интеллект-карты для команды (v2.7)", btnGoogleLogin: "Войти через Google", pill_home: "🏠 Главная", pill_draw: "✏️ Перо", pill_teach: "🎓 Инструменты ▾", pill_teach_open: "🎓 Инструменты ▴", pill_senior: "🔍 Крупный шрифт", pill_settings: "⚙️ Настройки", pill_authors_off: "🏷️ Авторы: ВЫКЛ", pill_authors_on: "🏷️ Авторы: ВКЛ", pill_author_stats: "📊 Вклад", audio_title: "🎙️ Запись голоса и расшифровка", btn_sys_save_close: "Сохранить" },
+    "th": { langName: "ไทย", auto_label: "ตรวจจับอัตโนมัติ (Auto)", homeTitle: "🧠 แผนผังความคิดออนไลน์ร่วมกัน (v2.7)", btnGoogleLogin: "เข้าสู่ระบบด้วย Google", pill_home: "🏠 หน้าแรก", pill_draw: "✏️ ปากกา", pill_teach: "🎓 เครื่องมือ ▾", pill_teach_open: "🎓 เครื่องมือ ▴", pill_senior: "🔍 ตัวอักษรใหญ่", pill_settings: "⚙️ ตั้งค่า", pill_authors_off: "🏷️ ผู้สร้าง: ปิด", pill_authors_on: "🏷️ ผู้สร้าง: เปิด", pill_author_stats: "📊 สถิติการมีส่วนร่วม", audio_title: "🎙️ บันทึกเสียงและแปลงเป็นข้อความ", btn_sys_save_close: "บันทึกและปิด" }
   };
 
   const I18N = {};
@@ -2868,7 +3289,7 @@ service cloud.firestore {
     if (glBtn) { const sp = glBtn.querySelectorAll('span')[1]; if (sp) sp.textContent = t('btnGoogleLogin'); }
     setTxt('link_toggle_email_login', 'linkEmailLogin');
     const tplT = document.querySelector('.template-bar-title'); if (tplT) tplT.textContent = t('tplBarTitle');
-    ['blank','reading','5w1h','vocab','study'].forEach(k => {
+    ['blank','reading','5w1h','vocab','study','game_design','fishbone','debate'].forEach(k => {
       const b = document.querySelector(`#template_chips [data-tpl="${k}"]`);
       if (b) b.textContent = t('tpl_' + k);
     });
@@ -2893,6 +3314,7 @@ service cloud.firestore {
     if (!replayMode) setTxt('pill_replay', 'pill_replay');
     setTxt('btn_export_report', 'btn_export_report');
     setTxt('pill_reset_layout', 'pill_reset_layout');
+    setTxt('pill_kanban', 'pill_kanban');
     ['layout_style_switcher', 'select_layout_style'].forEach(selId => {
       const sel = $(selId);
       if (!sel) return;
@@ -3223,6 +3645,16 @@ service cloud.firestore {
         mastery: d.mastery || '',
         taskEnabled: !!d.taskEnabled,
         taskDone: !!d.taskDone,
+        taskStatus: (d.taskStatus === 'doing' || d.taskStatus === 'done' || d.taskStatus === 'todo')
+          ? d.taskStatus : (d.taskDone ? 'done' : 'todo'),
+        speedLogs: Array.isArray(d.speedLogs) ? d.speedLogs.map(x => ({
+          id: x.id || ('sl_' + Math.random().toString(36).slice(2, 7)),
+          sec: Number(x.sec) || 0,
+          label: String(x.label || ''),
+          at: Number(x.at) || 0,
+          byName: String(x.byName || ''),
+          byEmail: String(x.byEmail || '')
+        })) : [],
         clozePin: !!d.clozePin,
         customColor: d.customColor || '',
         fontLarge: !!d.fontLarge,
@@ -3374,6 +3806,96 @@ service cloud.firestore {
           { id: 's1', topic: '第一階段：準備', direction: 'right', children: [{ id: 's1_1', topic: '蒐集資料', data: { taskEnabled: true } }, { id: 's1_2', topic: '列出清單', data: { taskEnabled: true } }] },
           { id: 's2', topic: '第二階段：執行', direction: 'right', children: [{ id: 's2_1', topic: '每日進度', data: { taskEnabled: true } }] },
           { id: 's3', topic: '第三階段：複習檢核', direction: 'left', children: [{ id: 's3_1', topic: '模擬測驗', data: { taskEnabled: true } }, { id: 's3_2', topic: '錯題整理', data: { taskEnabled: true } }] }
+        ]
+      });
+    }
+    if (tKey === 'game_design') {
+      return normalizeNode({
+        id: 'root', topic: customTitle || '🎮 遊戲／專題設計企劃',
+        children: [
+          { id: 'gd1', topic: '核心玩法', direction: 'right', children: [
+            { id: 'gd1_1', topic: '遊戲目標與規則', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd1_2', topic: '操作方式與互動', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd1_3', topic: '難度遞增設計', data: { taskEnabled: true, taskStatus: 'todo' } }
+          ]},
+          { id: 'gd2', topic: '角色與畫面', direction: 'right', children: [
+            { id: 'gd2_1', topic: '主角／敵人／道具造型', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd2_2', topic: '場景與背景美術', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd2_3', topic: '音效與背景音樂', data: { taskEnabled: true, taskStatus: 'todo' } }
+          ]},
+          { id: 'gd3', topic: '開頭與轉場', direction: 'right', children: [
+            { id: 'gd3_1', topic: '開頭動畫與標題畫面', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd3_2', topic: '關卡一轉二設計', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd3_3', topic: '結尾與重玩按鈕', data: { taskEnabled: true, taskStatus: 'todo' } }
+          ]},
+          { id: 'gd4', topic: '計分與結束條件', direction: 'left', children: [
+            { id: 'gd4_1', topic: '得分與獎勵機制', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd4_2', topic: '生命值／倒數計時', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd4_3', topic: '過關與失敗判定', data: { taskEnabled: true, taskStatus: 'todo' } }
+          ]},
+          { id: 'gd5', topic: '測試除錯與練習進度', direction: 'left', children: [
+            { id: 'gd5_1', topic: '看著寫／默寫計時練習', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd5_2', topic: '組長與組員週末分工', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'gd5_3', topic: 'Bug 修正清單', data: { taskEnabled: true, taskStatus: 'todo' } }
+          ]}
+        ]
+      });
+    }
+    if (tKey === 'fishbone') {
+      return normalizeNode({
+        id: 'root', topic: customTitle || '🐟 問題現象（例：程式跑不出來／事件原因）',
+        children: [
+          { id: 'fb1', topic: '程式邏輯與條件', direction: 'right', children: [
+            { id: 'fb1_1', topic: 'if 判斷式條件是否寫反？' },
+            { id: 'fb1_2', topic: '變數初始化與加減是否正確？' }
+          ]},
+          { id: 'fb2', topic: '事件與訊號觸發', direction: 'right', children: [
+            { id: 'fb2_1', topic: '廣播名稱是否完全一致？' },
+            { id: 'fb2_2', topic: '重複迴圈有沒有卡死或漏放？' }
+          ]},
+          { id: 'fb3', topic: '角色、座標與圖層', direction: 'right', children: [
+            { id: 'fb3_1', topic: '碰撞偵測與造型中心點' },
+            { id: 'fb3_2', topic: '角色是否被隱藏或移出舞台？' }
+          ]},
+          { id: 'fb4', topic: '操作流程與邊界防呆', direction: 'left', children: [
+            { id: 'fb4_1', topic: '連按鍵盤／滑鼠會不會出錯？' },
+            { id: 'fb4_2', topic: '分數歸零／時間到邊界測試' }
+          ]},
+          { id: 'fb5', topic: '外部資源與環境', direction: 'left', children: [
+            { id: 'fb5_1', topic: '圖片／音效檔案是否正常載入？' },
+            { id: 'fb5_2', topic: '裝置、網路或權限因素' }
+          ]},
+          { id: 'fb6', topic: '修正與驗證方案', direction: 'left', children: [
+            { id: 'fb6_1', topic: '鎖定最可能原因並修改', data: { taskEnabled: true, taskStatus: 'todo' } },
+            { id: 'fb6_2', topic: '重新測試確認完全排除', data: { taskEnabled: true, taskStatus: 'todo' } }
+          ]}
+        ]
+      });
+    }
+    if (tKey === 'debate') {
+      return normalizeNode({
+        id: 'root', topic: customTitle || '⚖️ 辯論議題（填入討論題目）',
+        children: [
+          { id: 'db_p1', topic: '🟢 正方：核心論點', direction: 'left', data: { customColor: '#16a34a' }, children: [
+            { id: 'db_p1_1', topic: '主張一（最大好處）' },
+            { id: 'db_p1_2', topic: '主張二（長期影響）' }
+          ]},
+          { id: 'db_p2', topic: '🟢 正方：證據與實例', direction: 'left', data: { customColor: '#15803d' }, children: [
+            { id: 'db_p2_1', topic: '數據／生活案例支持' },
+            { id: 'db_p2_2', topic: '回應反方的可能質疑' }
+          ]},
+          { id: 'db_c1', topic: '🔴 反方：核心論點', direction: 'right', data: { customColor: '#dc2626' }, children: [
+            { id: 'db_c1_1', topic: '風險一（潛在問題）' },
+            { id: 'db_c1_2', topic: '風險二（執行困難）' }
+          ]},
+          { id: 'db_c2', topic: '🔴 反方：反例與證據', direction: 'right', data: { customColor: '#b91c1c' }, children: [
+            { id: 'db_c2_1', topic: '反例／事實依據' },
+            { id: 'db_c2_2', topic: '回應正方的核心主張' }
+          ]},
+          { id: 'db_m', topic: '🟡 折衷與全班共識', direction: 'right', data: { customColor: '#ca8a04' }, children: [
+            { id: 'db_m_1', topic: '雙方都認同的底線' },
+            { id: 'db_m_2', topic: '具體可行的配套規範' }
+          ]}
         ]
       });
     }
@@ -4315,6 +4837,448 @@ service cloud.firestore {
     for (let i = 0; i < cnt && i < pool.length; i++) clozeRandomIds.add(pool[i]);
   }
 
+
+  // ==================== v2.7 節點專屬「測速碼錶＋進步紀錄」 ====================
+  function formatSecMmSs(totalSec) {
+    const s = Math.max(0, Math.round(Number(totalSec) || 0));
+    const m = Math.floor(s / 60), r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function formatMsStopwatch(ms) {
+    const clamped = Math.max(0, Math.floor(ms));
+    const totalSec = Math.floor(clamped / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    const tenths = Math.floor((clamped % 1000) / 100);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${tenths}`;
+  }
+
+  function getSpeedSummary(logs) {
+    if (!Array.isArray(logs) || !logs.length) return null;
+    const first = logs[0].sec;
+    const latest = logs[logs.length - 1].sec;
+    const best = Math.min(...logs.map(l => l.sec));
+    const pctVsFirst = (logs.length >= 2 && first > 0) ? Math.round(((first - latest) / first) * 100) : 0;
+    const bestPct = (logs.length >= 2 && first > 0) ? Math.round(((first - best) / first) * 100) : 0;
+    return { count: logs.length, first, latest, best, pctVsFirst, bestPct };
+  }
+
+  function renderStopwatchChart(logs) {
+    const wrap = $('sw_chart_wrap');
+    if (!logs || logs.length < 2) { wrap.style.display = 'none'; wrap.innerHTML = ''; return; }
+    const W = 500, H = 132, padL = 44, padR = 22, padT = 22, padB = 26;
+    const secs = logs.map(l => l.sec);
+    const maxS = Math.max(...secs, 10);
+    const minS = Math.min(...secs);
+    const span = Math.max(5, maxS - minS);
+    const yMin = Math.max(0, minS - span * 0.15);
+    const yMax = maxS + span * 0.15;
+    const pts = logs.map((l, idx) => {
+      const x = padL + (idx / Math.max(1, logs.length - 1)) * (W - padL - padR);
+      const y = padT + (1 - (l.sec - yMin) / Math.max(1, yMax - yMin)) * (H - padT - padB);
+      return { x, y, l, idx };
+    });
+    const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    const areaD = `${pathD} L ${pts[pts.length - 1].x.toFixed(1)} ${(H - padB).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(H - padB).toFixed(1)} Z`;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:132px; display:block;">
+      <defs>
+        <linearGradient id="swGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#22c55e" stop-opacity="0.03"/>
+        </linearGradient>
+      </defs>
+      <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+      <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#cbd5e1"/>
+      <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="10" fill="#64748b">${formatSecMmSs(yMax)}</text>
+      <text x="${padL - 6}" y="${H - padB}" text-anchor="end" font-size="10" fill="#64748b">${formatSecMmSs(yMin)}</text>
+      <path d="${areaD}" fill="url(#swGrad)"/>
+      <path d="${pathD}" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    pts.forEach(p => {
+      const isBest = p.l.sec === minS;
+      svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isBest ? 5.5 : 4.2}" fill="${isBest ? '#16a34a' : '#0284c7'}" stroke="#fff" stroke-width="1.8"/>
+        <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="${isBest ? '#15803d' : '#0f172a'}">${formatSecMmSs(p.l.sec)}</text>
+        <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#475569">${escapeHtml((p.l.label || ('#' + (p.idx + 1))).slice(0, 6))}</text>`;
+    });
+    svg += '</svg>';
+    wrap.innerHTML = svg;
+    wrap.style.display = 'block';
+  }
+
+  function renderStopwatchLogs() {
+    const n = nodeMap.get(swTargetNodeId);
+    if (!n) return;
+    const logs = Array.isArray(n.data.speedLogs) ? n.data.speedLogs : [];
+    const ul = $('sw_log_list');
+    const banner = $('sw_progress_banner');
+    const clrBtn = $('btn_sw_clear_all');
+    ul.innerHTML = '';
+    clrBtn.style.display = logs.length ? 'inline-block' : 'none';
+
+    if (!logs.length) {
+      banner.style.display = 'none';
+      $('sw_chart_wrap').style.display = 'none';
+      ul.innerHTML = '<li style="color:#94a3b8; justify-content:center;">尚未有測速紀錄，按「▶ 開始計時」開始第一次練習！</li>';
+      return;
+    }
+
+    const sum = getSpeedSummary(logs);
+    const chain = logs.map(l => formatSecMmSs(l.sec)).join(' → ');
+    let trendTxt = '';
+    if (logs.length >= 2) {
+      if (sum.pctVsFirst > 0) trendTxt = `<span style="color:#15803d;font-weight:bold;">🚀 比第一次快了 ${sum.pctVsFirst}%（省下 ${formatSecMmSs(sum.first - sum.latest)}）！</span>`;
+      else if (sum.pctVsFirst === 0) trendTxt = `<span style="color:#0369a1;font-weight:bold;">⚖️ 與第一次持平，繼續加油！</span>`;
+      else trendTxt = `<span style="color:#b45309;font-weight:bold;">💪 最佳紀錄 ${formatSecMmSs(sum.best)}，再練一次一定破紀錄！</span>`;
+    } else {
+      trendTxt = '<span style="color:#0369a1;">已立下基準成績，下次練習就會自動畫出進步曲線！</span>';
+    }
+    banner.innerHTML = `<div><strong>成長軌跡：</strong><code style="font-size:13.5px;color:#0f172a;">${escapeHtml(chain)}</code></div><div style="margin-top:4px;">${trendTxt}（共 ${sum.count} 次｜最佳：<strong>${formatSecMmSs(sum.best)}</strong>）</div>`;
+    banner.style.display = 'block';
+    renderStopwatchChart(logs);
+
+    logs.forEach((item, idx) => {
+      const li = document.createElement('li');
+      const prev = idx > 0 ? logs[idx - 1].sec : null;
+      let diffBadge = '';
+      if (prev !== null) {
+        const diff = prev - item.sec;
+        if (diff > 0) diffBadge = `<span style="color:#16a34a;font-size:11.5px;font-weight:bold;">▼ 快 ${formatSecMmSs(diff)}</span>`;
+        else if (diff < 0) diffBadge = `<span style="color:#dc2626;font-size:11.5px;">▲ 慢 ${formatSecMmSs(-diff)}</span>`;
+      }
+      const isBest = item.sec === sum.best && logs.length >= 2;
+      li.innerHTML = `<div>
+          <strong>#${idx + 1} ${escapeHtml(item.label || ('第' + (idx + 1) + '次練習'))}</strong>
+          <span style="margin-left:8px;font-family:Consolas,monospace;font-weight:bold;color:#0284c7;font-size:14px;">${formatSecMmSs(item.sec)}</span>
+          ${isBest ? '<span style="margin-left:4px;font-size:11px;background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:8px;font-weight:bold;">🏆 最佳</span>' : ''}
+          ${diffBadge ? '<span style="margin-left:6px;">' + diffBadge + '</span>' : ''}
+          <div style="font-size:11px;color:#64748b;">${item.byName ? escapeHtml(item.byName) + '・' : ''}${formatShortTime(item.at)}</div>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" data-sw-del="${idx}">刪除</button>`;
+      li.querySelector('[data-sw-del]').onclick = () => {
+        n.data.speedLogs.splice(idx, 1);
+        stampNodeAuthor(n, false);
+        renderStopwatchLogs();
+        renderAll();
+        pushHistory();
+      };
+      ul.appendChild(li);
+    });
+  }
+
+  function updateStopwatchClockUI() {
+    const curMs = swRunning ? (swElapsedMs + (Date.now() - swStartMs)) : swElapsedMs;
+    $('sw_display').textContent = formatMsStopwatch(curMs);
+    $('sw_display').classList.toggle('running', swRunning);
+    $('btn_sw_start').disabled = swRunning;
+    $('btn_sw_pause').disabled = !swRunning;
+    $('btn_sw_save').disabled = (!swRunning && curMs < 500);
+  }
+
+  function stopStopwatchTicker() {
+    if (swRunning) {
+      swElapsedMs += (Date.now() - swStartMs);
+      swRunning = false;
+    }
+    if (swInterval) { clearInterval(swInterval); swInterval = null; }
+    updateStopwatchClockUI();
+  }
+
+  function resetStopwatchClock() {
+    stopStopwatchTicker();
+    swElapsedMs = 0;
+    updateStopwatchClockUI();
+  }
+
+  function appendSpeedLogToTarget(sec, labelText) {
+    const n = nodeMap.get(swTargetNodeId);
+    if (!n) return;
+    const cleanSec = Math.max(1, Math.round(Number(sec) || 0));
+    if (!Array.isArray(n.data.speedLogs)) n.data.speedLogs = [];
+    const actor = getCurrentActor();
+    const defaultLabels = ['看著寫', '第一次默寫', '第二次默寫', '第三次默寫'];
+    const lbl = (labelText || '').trim() || defaultLabels[n.data.speedLogs.length] || `第${n.data.speedLogs.length + 1}次練習`;
+    n.data.speedLogs.push({
+      id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      sec: cleanSec,
+      label: lbl,
+      at: Date.now(),
+      byName: actor.name,
+      byEmail: actor.email
+    });
+    stampNodeAuthor(n, false);
+    const nextSuggested = defaultLabels[n.data.speedLogs.length] || `第${n.data.speedLogs.length + 1}次練習`;
+    $('sw_label_input').value = nextSuggested;
+    renderStopwatchLogs();
+    renderAll();
+    pushHistory();
+    playTone('insert');
+    showNotification(`⏱️ 已記錄「${lbl}」：${formatSecMmSs(cleanSec)}`);
+  }
+
+  function openStopwatchModal(nid) {
+    const n = nodeMap.get(nid);
+    if (!n) return;
+    swTargetNodeId = nid;
+    resetStopwatchClock();
+    const pathNames = [];
+    let p = n;
+    while (p) { pathNames.unshift(p.data.rawTopic); p = p.parent; }
+    $('sw_target_label').textContent = '節點路徑：' + pathNames.join(' › ');
+    const cnt = (n.data.speedLogs || []).length;
+    const defaultLabels = ['看著寫', '第一次默寫', '第二次默寫', '第三次默寫'];
+    $('sw_label_input').value = defaultLabels[cnt] || `第${cnt + 1}次練習`;
+    $('sw_manual_min').value = '0';
+    $('sw_manual_sec').value = '0';
+    renderStopwatchLogs();
+    openModal('stopwatch_modal_overlay');
+  }
+
+  // ==================== v2.7 週末進度看板（待辦／進行中／已完成） ====================
+  function getNodeTaskStatus(node) {
+    const d = node.data || {};
+    if (d.taskStatus === 'done' || d.taskDone) return 'done';
+    if (d.taskStatus === 'doing') return 'doing';
+    return 'todo';
+  }
+
+  function setNodeTaskStatus(node, status, record = true) {
+    if (!node || !node.data) return;
+    node.data.taskEnabled = true;
+    node.data.taskStatus = status;
+    node.data.taskDone = (status === 'done');
+    stampNodeAuthor(node, false);
+    renderAll();
+    if (record) pushHistory();
+  }
+
+  function getTopLevelBranch(node) {
+    let cur = node;
+    while (cur && cur.parent && cur.depth > 1) cur = cur.parent;
+    return cur;
+  }
+
+  function getNodeBreadcrumb(node) {
+    const parts = [];
+    let p = node.parent;
+    while (p && p.depth > 0) { parts.unshift(p.data.rawTopic); p = p.parent; }
+    return parts.join(' › ') || (rootData?.data?.rawTopic || '中心主題');
+  }
+
+  function isKanbanOpen() {
+    return $('kanban_overlay') && $('kanban_overlay').style.display === 'flex';
+  }
+
+  function renderKanbanBoard() {
+    if (!isKanbanOpen() || !rootData) return;
+    const roomTitle = currentRoomMeta ? currentRoomMeta.roomName : (rootData.data.rawTopic || '心智圖');
+    $('kb_title').textContent = `📋 進度看板：${roomTitle}`;
+
+    // 更新分支篩選下拉選單
+    const sel = $('kb_branch_filter');
+    const prevVal = kanbanFilterBranchId || 'all';
+    sel.innerHTML = '<option value="all">🌐 顯示全部分支</option>';
+    (rootData.children || []).forEach(ch => {
+      const opt = document.createElement('option');
+      opt.value = ch.id;
+      opt.textContent = '📌 ' + ch.data.rawTopic;
+      if (ch.id === prevVal) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    if (prevVal !== 'all' && !(rootData.children || []).some(c => c.id === prevVal)) {
+      kanbanFilterBranchId = 'all';
+      sel.value = 'all';
+    }
+
+    const buckets = { todo: [], doing: [], done: [] };
+    (function collect(n) {
+      if (n.depth > 0 && n.data.taskEnabled) {
+        const topB = getTopLevelBranch(n);
+        if (kanbanFilterBranchId === 'all' || (topB && topB.id === kanbanFilterBranchId)) {
+          buckets[getNodeTaskStatus(n)].push(n);
+        }
+      }
+      n.children.forEach(collect);
+    })(rootData);
+
+    const total = buckets.todo.length + buckets.doing.length + buckets.done.length;
+    const doneCnt = buckets.done.length;
+    const pct = total ? Math.round((doneCnt / total) * 100) : 0;
+    $('kb_progress_text').textContent = `完成進度：${doneCnt} / ${total} (${pct}%)`;
+    $('kb_progress_fill').style.width = pct + '%';
+
+    ['todo', 'doing', 'done'].forEach(st => {
+      $('kb_cnt_' + st).textContent = String(buckets[st].length);
+      const listEl = $('kb_list_' + st);
+      listEl.innerHTML = '';
+      if (!buckets[st].length) {
+        listEl.innerHTML = `<div class="kb-empty-hint">${total === 0 ? '尚無進度卡片！可點上方「✨ 將分支項目批次加入看板」或輸入新待辦事項。' : '將卡片拖曳到這裡'}</div>`;
+        return;
+      }
+      buckets[st].forEach(node => {
+        const d = node.data;
+        const card = document.createElement('div');
+        card.className = 'kb-card';
+        card.dataset.status = st;
+        card.dataset.nodeId = node.id;
+        card.draggable = true;
+
+        const who = d.updatedByName || d.createdByName || '';
+        const col = getAuthorColor((d.updatedByEmail || d.createdByEmail || who || 'x').toLowerCase());
+        const speedSum = getSpeedSummary(d.speedLogs);
+        const speedPill = speedSum
+          ? `<span style="background:#0f172a;color:${speedSum.pctVsFirst > 0 ? '#4ade80' : '#38bdf8'};padding:1px 6px;border-radius:8px;font-size:11px;font-weight:bold;">⏱️ ${formatSecMmSs(speedSum.latest)}${speedSum.pctVsFirst > 0 ? ' 🚀-' + speedSum.pctVsFirst + '%' : ''}</span>`
+          : '';
+
+        const prevStatus = st === 'done' ? 'doing' : (st === 'doing' ? 'todo' : '');
+        const nextStatus = st === 'todo' ? 'doing' : (st === 'doing' ? 'done' : '');
+
+        card.innerHTML = `
+          <div class="kb-card-path">${escapeHtml(getNodeBreadcrumb(node))}</div>
+          <div class="kb-card-title" title="點擊跳轉到心智圖此節點">${d.icon ? escapeHtml(d.icon) + ' ' : ''}${escapeHtml(d.rawTopic)}</div>
+          <div class="kb-card-footer">
+            <div class="kb-card-meta">
+              ${who ? `<span><span class="mm-author-dot" style="background:${col};margin-right:3px;"></span>${escapeHtml(who)}</span>` : ''}
+              ${speedPill}
+            </div>
+            <div class="kb-card-actions">
+              ${prevStatus ? `<button type="button" class="kb-mini-btn" data-move="${prevStatus}" title="移回前一欄">◀</button>` : ''}
+              ${nextStatus ? `<button type="button" class="kb-mini-btn" data-move="${nextStatus}" title="推進下一欄">▶</button>` : ''}
+              <button type="button" class="kb-mini-btn" data-kb-sw title="開啟此項目測速碼錶">⏱️</button>
+              <button type="button" class="kb-mini-btn" data-kb-remove title="從看板移出（保留心智圖節點）">✕</button>
+            </div>
+          </div>`;
+
+        card.addEventListener('dragstart', (e) => {
+          kanbanDragNodeId = node.id;
+          card.classList.add('dragging');
+          if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', node.id); }
+        });
+        card.addEventListener('dragend', () => {
+          kanbanDragNodeId = null;
+          card.classList.remove('dragging');
+          document.querySelectorAll('.kb-col.drag-over').forEach(c => c.classList.remove('drag-over'));
+        });
+        card.querySelector('.kb-card-title').onclick = () => {
+          closeKanbanBoard();
+          let p = node.parent; while (p) { p.expanded = true; p = p.parent; }
+          selectNode(node.id);
+          renderAll();
+          centerOnNode(node);
+        };
+        card.querySelectorAll('[data-move]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const ns = btn.dataset.move;
+            playTone(ns === 'done' ? 'insert' : 'click');
+            setNodeTaskStatus(node, ns, true);
+          };
+        });
+        card.querySelector('[data-kb-sw]').onclick = (e) => {
+          e.stopPropagation();
+          openStopwatchModal(node.id);
+        };
+        card.querySelector('[data-kb-remove]').onclick = (e) => {
+          e.stopPropagation();
+          node.data.taskEnabled = false;
+          node.data.taskDone = false;
+          node.data.taskStatus = 'todo';
+          stampNodeAuthor(node, false);
+          renderAll();
+          pushHistory();
+        };
+        listEl.appendChild(card);
+      });
+    });
+  }
+
+  function openKanbanBoard() {
+    if (!rootData) return;
+    $('kanban_overlay').style.display = 'flex';
+    $('pill_kanban').classList.add('teach-active');
+    renderKanbanBoard();
+  }
+
+  function closeKanbanBoard() {
+    $('kanban_overlay').style.display = 'none';
+    $('pill_kanban').classList.remove('teach-active');
+  }
+
+  function batchImportBranchToKanban() {
+    if (!rootData) return;
+    const targetParent = (kanbanFilterBranchId !== 'all' && nodeMap.get(kanbanFilterBranchId))
+      ? nodeMap.get(kanbanFilterBranchId) : rootData;
+    let added = 0;
+    (function walk(n) {
+      if (n !== targetParent && n.depth > 0 && n.children.length === 0 && !n.data.taskEnabled) {
+        n.data.taskEnabled = true;
+        n.data.taskStatus = 'todo';
+        n.data.taskDone = false;
+        stampNodeAuthor(n, false);
+        added++;
+      }
+      n.children.forEach(walk);
+    })(targetParent);
+    if (added > 0) {
+      renderAll();
+      pushHistory();
+      playTone('insert');
+      showNotification(`✨ 已將「${targetParent.data.rawTopic}」底下 ${added} 個項目加入進度看板！`);
+    } else {
+      showNotification('此範圍內的末梢項目都已經在進度看板裡囉！');
+    }
+  }
+
+  function quickAddKanbanCard() {
+    const inp = $('kb_quick_add_input');
+    const text = (inp.value || '').trim();
+    if (!text) { inp.focus(); return; }
+    const parent = (kanbanFilterBranchId !== 'all' && nodeMap.get(kanbanFilterBranchId))
+      ? nodeMap.get(kanbanFilterBranchId) : (rootData.children[0] || rootData);
+    const dir = parent.depth === 0 ? chooseBalancedDirectionForRoot() : parent.direction;
+    const child = normalizeNode({
+      id: 'n_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      topic: text,
+      direction: dir,
+      data: { taskEnabled: true, taskStatus: 'todo', taskDone: false }
+    }, parent, parent.depth + 1);
+    stampNodeAuthor(child, true);
+    parent.children.push(child);
+    parent.expanded = true;
+    inp.value = '';
+    renderAll();
+    pushHistory();
+    playTone('insert');
+    showNotification(`＋ 已新增待辦卡片至「${parent.data.rawTopic}」`);
+  }
+
+  async function dispatchTemplateTo4Groups() {
+    if (!fbDb || !isSuperAdminUser()) return;
+    const tplKey = $('admin_dispatch_tpl_select').value || 'game_design';
+    const tplName = $('admin_dispatch_tpl_select').selectedOptions[0]?.textContent || tplKey;
+    if (!confirm(`確定要用「${tplName}」範本「覆蓋派發」到第 1～4 組當作新課堂起點嗎？\n（各組原本的節點將被替換，名單維持不變）`)) return;
+    try {
+      const defTree = createDefaultTree(tplKey);
+      const flatNodes = flattenTreeForCloud(defTree);
+      const metaObj = { bgTheme, levelShapes, relations: [], layoutStyle: 'mindmap' };
+      for (let i = 1; i <= 4; i++) {
+        const rid = 'group-' + i;
+        await fbDb.collection('rooms').doc(rid).set({
+          nodes: flatNodes,
+          meta: metaObj,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedBy: SUPER_ADMIN_EMAIL,
+          updatedByName: '老師派發範本：' + tplName,
+          clientId: 'dispatch_tpl_' + Date.now()
+        }, { merge: true });
+      }
+      closeModal('roster_admin_modal');
+      showNotification(`🚀 已將「${tplName}」成功派發至第 1～4 組！`);
+    } catch (err) {
+      showNotification(explainFirebaseError(err), 'error');
+    }
+  }
+
   function countTaskProgress(node) {
     let total = 0, done = 0;
     (function walk(n) {
@@ -4398,7 +5362,11 @@ service cloud.firestore {
   function buildNodeInnerHtml(node) {
     const d = node.data;
     const parts = [];
-    if (d.taskEnabled) parts.push('<span class="mm-check" data-action="taskcheck" title="點擊切換完成狀態">' + (d.taskDone ? '☑️' : '⬜') + '</span>');
+    if (d.taskEnabled) {
+      const st = getNodeTaskStatus(node);
+      const stIcon = st === 'done' ? '☑️' : (st === 'doing' ? '🔥' : '⬜');
+      parts.push('<span class="mm-check" data-action="taskcheck" title="點擊循環切換：待辦 ⬜ → 進行中 🔥 → 已完成 ☑️">' + stIcon + '</span>');
+    }
     if (d.mastery) {
       const mIcon = d.mastery === 'red' ? '🔴' : (d.mastery === 'yellow' ? '🟡' : '🟢');
       parts.push('<span class="mm-mastery-dot" title="記憶熟練度">' + mIcon + '</span>');
@@ -4417,6 +5385,12 @@ service cloud.firestore {
     const prog = countTaskProgress(node);
     if (prog.total > 0 && node.children.length > 0) {
       parts.push('<span class="mm-progress-badge" title="子任務完成進度">' + prog.done + '/' + prog.total + '</span>');
+    }
+    const swSum = getSpeedSummary(d.speedLogs);
+    if (swSum) {
+      const imp = swSum.pctVsFirst > 0;
+      const badgeTxt = `⏱️ ${formatSecMmSs(swSum.latest)}${imp ? ' 🚀-' + swSum.pctVsFirst + '%' : (swSum.count > 1 ? ' (' + swSum.count + '次)' : '')}`;
+      parts.push(`<span class="mm-speed-badge${imp ? ' improved' : ''}" data-action="stopwatch" title="點擊開啟測速碼錶與進步曲線（最佳 ${formatSecMmSs(swSum.best)}）">${badgeTxt}</span>`);
     }
     let html = parts.join('');
     if (d.image && d.imageInline) {
@@ -4442,7 +5416,7 @@ service cloud.firestore {
     function createDom(node) {
       const shape = getShapeForDepth(node.depth);
       const el = document.createElement('div');
-      el.className = 'mm-node shape-' + shape + (node.depth === 0 ? ' is-root' : '') + (node.id === selectedId ? ' selected' : '') + (node.data.taskEnabled && node.data.taskDone ? ' task-done' : '');
+      el.className = 'mm-node shape-' + shape + (node.depth === 0 ? ' is-root' : '') + (node.id === selectedId ? ' selected' : '') + (node.data.taskEnabled && getNodeTaskStatus(node) === 'done' ? ' task-done' : '') + (node.data.taskEnabled && getNodeTaskStatus(node) === 'doing' ? ' task-doing' : '');
       if (searchHits.includes(node.id)) el.classList.add('search-hit');
       if (stepMode && node.depth > 0 && !stepRevealedIds.has(node.id)) return;
       if (replayMode && node.depth > 0 && !replayRevealedIds.has(node.id)) return;
@@ -4498,6 +5472,7 @@ service cloud.firestore {
     updateMasteryStats();
     renderOutliner();
     renderRemoteEditorBadges();
+    if (isKanbanOpen()) renderKanbanBoard();
   }
 
   function measureSubtreeHeight(node) {
@@ -5287,7 +6262,8 @@ service cloud.firestore {
     const act = item.dataset.ctx;
     if (act.startsWith('shape-')) setCurrentLevelShape(act.replace('shape-', ''), true);
     else if (act === 'font-lg') { node.data.fontLarge = !node.data.fontLarge; renderAll(); pushHistory(); }
-    else if (act === 'task-toggle') { node.data.taskEnabled = !node.data.taskEnabled; if (!node.data.taskEnabled) node.data.taskDone = false; renderAll(); pushHistory(); }
+    else if (act === 'stopwatch-open') { openStopwatchModal(node.id); }
+    else if (act === 'task-toggle') { node.data.taskEnabled = !node.data.taskEnabled; node.data.taskStatus = 'todo'; node.data.taskDone = false; stampNodeAuthor(node, false); renderAll(); pushHistory(); }
     else if (act === 'cloze-pin-toggle') { node.data.clozePin = !node.data.clozePin; renderAll(); pushHistory(); showNotification(node.data.clozePin ? '📌 已設為手動考題挖空' : '已取消手動考題標記'); }
     else if (act === 'group-toggle') {
       if (node.data.groupBox) { node.data.groupBox = false; node.data.groupLabel = ''; }
@@ -5396,7 +6372,13 @@ service cloud.firestore {
       else if (action === 'attachment') openAttachmentFromNode(nid);
       else if (action === 'image') openImageDisplayModal(nid);
       else if (action === 'audio') openAudioModal(nid);
-      else if (action === 'taskcheck' && node) { node.data.taskDone = !node.data.taskDone; stampNodeAuthor(node, false); playTone(node.data.taskDone ? 'insert' : 'tab'); renderAll(); pushHistory(); }
+      else if (action === 'stopwatch' && node) { openStopwatchModal(nid); }
+      else if (action === 'taskcheck' && node) {
+        const curSt = getNodeTaskStatus(node);
+        const nextSt = curSt === 'todo' ? 'doing' : (curSt === 'doing' ? 'done' : 'todo');
+        playTone(nextSt === 'done' ? 'insert' : 'tab');
+        setNodeTaskStatus(node, nextSt, true);
+      }
       return;
     }
 
@@ -5712,7 +6694,7 @@ service cloud.firestore {
   }
 
 
-  // ==================== v2.6 思考歷程「縮時重播」 ====================
+  // ==================== v2.7 思考歷程「縮時重播」 ====================
   function buildReplayOrder() {
     if (!rootData) return [];
     const bfsList = [];
@@ -6516,7 +7498,7 @@ service cloud.firestore {
     canvas.toBlob(b => { if (b) { triggerDownload(b, getExportFileName('png')); showNotification('已下載 PNG 圖片'); } }, 'image/png');
   }
 
-  // ==================== v2.6 小組成果報告書匯出（含縮圖＋分工統計＋註解＋逐字稿） ====================
+  // ==================== v2.7 小組成果報告書匯出（含縮圖＋分工統計＋註解＋逐字稿） ====================
   function exportProjectReport() {
     if (!rootData) return;
     const targetRoot = getExportTargetRoot();
@@ -6561,7 +7543,7 @@ service cloud.firestore {
     function buildDetailTree(node, depth) {
       const d = node.data || {};
       const icon = d.icon ? escapeHtml(d.icon) + ' ' : '';
-      const chk = d.taskEnabled ? (d.taskDone ? '☑️ ' : '⬜ ') : '';
+      const st = d.taskEnabled ? getNodeTaskStatus(node) : ''; const chk = st === 'done' ? '☑️ ' : (st === 'doing' ? '🔥 ' : (st === 'todo' ? '⬜ ' : ''));
       const mast = d.mastery === 'red' ? ' 🔴' : (d.mastery === 'yellow' ? ' 🟡' : (d.mastery === 'green' ? ' 🟢' : ''));
       const who = d.createdByName || d.updatedByName;
       const authorChip = (depth > 0 && who)
@@ -6572,6 +7554,10 @@ service cloud.firestore {
         : '';
       const sttBlock = (d.audioTranscript && d.audioTranscript.trim())
         ? (transcriptCount++, `<div class="box-stt"><strong>🎙️ 語音逐字稿：</strong><div class="pre">${escapeHtml(d.audioTranscript)}</div></div>`)
+        : '';
+      const spSum = getSpeedSummary(d.speedLogs);
+      const speedBlock = spSum
+        ? `<div class="box-stt" style="background:#ecfdf5;border-left-color:#16a34a;"><strong>⏱️ 測速成長紀錄：</strong>${escapeHtml(d.speedLogs.map(l => (l.label ? l.label + ' ' : '') + formatSecMmSs(l.sec)).join(' → '))}${spSum.pctVsFirst > 0 ? ` <strong>(🚀 快了 ${spSum.pctVsFirst}%)</strong>` : ''}</div>`
         : '';
       const imgBlock = d.image
         ? `<div class="box-img"><img src="${escapeHtml(d.image)}" alt="節點附圖"></div>`
@@ -6586,7 +7572,7 @@ service cloud.firestore {
       if (depth === 0) {
         return `<div class="root-block"><div class="root-title">🎯 ${icon}${escapeHtml(d.rawTopic)}</div>${noteBlock}${sttBlock}${imgBlock}${linkBlock}${childrenHtml}</div>`;
       }
-      return `<li class="tree-li"><div class="node-line"><strong>${chk}${icon}${escapeHtml(d.rawTopic)}${mast}</strong> ${authorChip}</div>${noteBlock}${sttBlock}${imgBlock}${linkBlock}${childrenHtml}</li>`;
+      return `<li class="tree-li"><div class="node-line"><strong>${chk}${icon}${escapeHtml(d.rawTopic)}${mast}</strong> ${authorChip}</div>${speedBlock}${noteBlock}${sttBlock}${imgBlock}${linkBlock}${childrenHtml}</li>`;
     }
 
     const detailHtml = buildDetailTree(targetRoot, 0);
@@ -7078,6 +8064,7 @@ service cloud.firestore {
     $('btn_save_roster_rooms').onclick = saveRosterAndInitRooms;
     $('btn_dispatch_to_4').onclick = dispatchCurrentMapTo4Groups;
     $('btn_dispatch_to_personal').onclick = dispatchCurrentMapToPersonalRooms;
+    $('btn_dispatch_tpl_to_4').onclick = dispatchTemplateTo4Groups;
     $('btn_merge_from_4').onclick = merge4GroupsIntoCurrentMap;
     $('room_switcher').onchange = (e) => { if (e.target.value && e.target.value !== currentRoomId) enterCloudRoom(e.target.value); };
     $('pill_show_authors').onclick = () => { playTone('toggle'); showAuthorTags = !showAuthorTags; applyShowAuthorTagsUI(true); };
@@ -7102,11 +8089,11 @@ service cloud.firestore {
     });
 
     // 介面設定與護眼大字
-    const DEFAULT_UI_PREFS = { layout: true, drag: true, exportScope: true, relation: true, draw: true, teach: true, sound: true, senior: true, zen: true, fullscreen: true, blankScreen: true, shortcutHint: true };
+    const DEFAULT_UI_PREFS = { layout: true, kanban: true, drag: true, exportScope: true, relation: true, draw: true, teach: true, sound: true, senior: true, zen: true, fullscreen: true, blankScreen: true, shortcutHint: true };
     let uiPrefs = Object.assign({}, DEFAULT_UI_PREFS);
     try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY_UI) || 'null'); if (s) uiPrefs = Object.assign(uiPrefs, s); } catch (_) {}
     function applyUiPrefs() {
-      const map = { drag: $('pill_drag_mode'), exportScope: $('pill_export_scope'), relation: $('pill_relation'), draw: $('pill_draw'), teach: $('pill_teach_toggle'), sound: $('pill_sound'), senior: $('pill_senior'), zen: $('pill_zen'), fullscreen: $('pill_fullscreen'), blankScreen: $('pill_blank_screen'), shortcutHint: $('shortcut_hint') };
+      const map = { kanban: $('pill_kanban'), drag: $('pill_drag_mode'), exportScope: $('pill_export_scope'), relation: $('pill_relation'), draw: $('pill_draw'), teach: $('pill_teach_toggle'), sound: $('pill_sound'), senior: $('pill_senior'), zen: $('pill_zen'), fullscreen: $('pill_fullscreen'), blankScreen: $('pill_blank_screen'), shortcutHint: $('shortcut_hint') };
       Object.keys(map).forEach(k => { if (map[k]) map[k].style.display = uiPrefs[k] ? '' : 'none'; });
       const showLay = uiPrefs.layout !== false;
       if ($('layout_style_switcher')) $('layout_style_switcher').style.display = showLay ? '' : 'none';
@@ -7349,6 +8336,69 @@ service cloud.firestore {
     $('btn_step_next').onclick = stepRevealNext;
     $('btn_step_all').onclick = () => toggleStepMode(false);
     $('btn_step_exit').onclick = () => toggleStepMode(false);
+    $('pill_kanban').onclick = () => { playTone('click'); openKanbanBoard(); };
+    $('btn_kb_close').onclick = () => { playTone('click'); closeKanbanBoard(); };
+    $('kb_branch_filter').onchange = (e) => { kanbanFilterBranchId = e.target.value || 'all'; renderKanbanBoard(); };
+    $('btn_kb_import_branch').onclick = batchImportBranchToKanban;
+    $('btn_kb_quick_add').onclick = quickAddKanbanCard;
+    $('kb_quick_add_input').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); quickAddKanbanCard(); } };
+    document.querySelectorAll('.kb-col').forEach(col => {
+      col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('drag-over'); });
+      col.addEventListener('dragleave', (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove('drag-over'); });
+      col.addEventListener('drop', (e) => {
+        e.preventDefault();
+        col.classList.remove('drag-over');
+        const nid = kanbanDragNodeId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+        const node = nid && nodeMap.get(nid);
+        const targetStatus = col.dataset.status;
+        if (node && targetStatus && getNodeTaskStatus(node) !== targetStatus) {
+          playTone(targetStatus === 'done' ? 'insert' : 'click');
+          setNodeTaskStatus(node, targetStatus, true);
+        }
+      });
+    });
+
+    // 測速碼錶事件
+    $('btn_sw_start').onclick = () => {
+      if (swRunning) return;
+      swRunning = true;
+      swStartMs = Date.now();
+      playTone('click');
+      updateStopwatchClockUI();
+      swInterval = setInterval(updateStopwatchClockUI, 100);
+    };
+    $('btn_sw_pause').onclick = () => { stopStopwatchTicker(); playTone('tab'); };
+    $('btn_sw_reset').onclick = () => { resetStopwatchClock(); playTone('click'); };
+    $('btn_sw_save').onclick = () => {
+      stopStopwatchTicker();
+      const sec = Math.max(1, Math.round(swElapsedMs / 1000));
+      swElapsedMs = 0;
+      updateStopwatchClockUI();
+      appendSpeedLogToTarget(sec, $('sw_label_input').value);
+    };
+    $('btn_sw_manual_add').onclick = () => {
+      const m = parseInt($('sw_manual_min').value, 10) || 0;
+      const s = parseInt($('sw_manual_sec').value, 10) || 0;
+      const total = m * 60 + s;
+      if (total <= 0) { showNotification('請輸入大於 0 秒的時間', 'error'); return; }
+      appendSpeedLogToTarget(total, $('sw_label_input').value);
+      $('sw_manual_min').value = '0';
+      $('sw_manual_sec').value = '0';
+    };
+    $('btn_sw_clear_all').onclick = () => {
+      const n = nodeMap.get(swTargetNodeId);
+      if (!n || !confirm('確定清空此節點的所有測速紀錄嗎？')) return;
+      n.data.speedLogs = [];
+      stampNodeAuthor(n, false);
+      renderStopwatchLogs();
+      renderAll();
+      pushHistory();
+    };
+    document.querySelectorAll('[data-sw-preset]').forEach(b => {
+      b.onclick = () => { $('sw_label_input').value = b.dataset.swPreset; playTone('click'); };
+    });
+    $('btn_close_stopwatch').onclick = () => { stopStopwatchTicker(); closeModal('stopwatch_modal_overlay'); };
+
     $('pill_replay').onclick = () => toggleReplayMode();
     $('btn_replay_exit').onclick = stopReplayMode;
     $('btn_replay_restart').onclick = () => { pauseReplay(); applyReplayStep(0, false); startReplayPlayback(); };
@@ -7485,8 +8535,14 @@ service cloud.firestore {
 
     $('btn_undo').onclick = undo; $('btn_redo').onclick = redo;
     $('btn_new_map').onclick = () => {
-      if (!confirm('確定要清空目前畫面建立空白心智圖嗎？')) return;
-      rootData = createDefaultTree(); relations = []; selectedId = 'root'; renderAll(); resetView(); pushHistory();
+      const tpl = ($('select_canvas_template') && $('select_canvas_template').value) || selectedTemplate || 'blank';
+      const tplLabel = $('select_canvas_template')?.selectedOptions[0]?.textContent || '新範本';
+      if (!confirm(`確定要清空目前畫面並套用「${tplLabel}」嗎？`)) return;
+      selectedTemplate = tpl;
+      rootData = createDefaultTree(tpl); relations = []; selectedId = 'root';
+      layoutStyle = 'mindmap'; singleSide = false; syncLayoutSelectors();
+      renderAll(); fitToScreen(); pushHistory();
+      showNotification('✨ 已套用：' + tplLabel);
     };
     $('btn_open_json').onclick = () => $('json_file_input').click();
     $('json_file_input').onchange = (e) => {
@@ -7722,6 +8778,10 @@ service cloud.firestore {
         else if (e.key === 'Escape') { e.preventDefault(); $('presentation_overlay').style.display = 'none'; }
         return;
       }
+      if (isKanbanOpen() && !isAnyModalOpen()) {
+        if (e.key === 'Escape') { e.preventDefault(); closeKanbanBoard(); }
+        return;
+      }
       if ($('flashcard_overlay').style.display === 'flex') {
         if (e.key === ' ') { e.preventDefault(); fcFlipped = !fcFlipped; renderFlashcard(); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); if (fcIndex < flashcardList.length - 1) { fcIndex++; fcFlipped = false; renderFlashcard(); } }
@@ -7742,7 +8802,7 @@ service cloud.firestore {
       if (e.key === 'F9') { e.preventDefault(); toggleZenMode(); return; }
       if (e.key === 'Escape') {
         if (document.body.classList.contains('zen-mode')) { toggleZenMode(false); return; }
-        if (isAnyModalOpen()) { closeAllModals(); return; }
+        if (isAnyModalOpen()) { stopStopwatchTicker(); closeAllModals(); return; }
         if ($('search_bar').style.display === 'flex') { closeSearch(); return; }
         if (relationFromId) { relationFromId = null; updateModeBadges(); return; }
         if (replayMode) { stopReplayMode(); return; }
