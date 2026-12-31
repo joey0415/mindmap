@@ -1616,12 +1616,12 @@
    ============================================================================ */
 /*__FB_CONFIG_START__*/
 const BUILTIN_FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  "apiKey": "AIzaSyCta292EkF2PyS0cAJ7vDO8X8jG5lOLGFA",
+  "authDomain": "ntpc-mindmap-v2.firebaseapp.com",
+  "projectId": "ntpc-mindmap-v2",
+  "storageBucket": "ntpc-mindmap-v2.firebasestorage.app",
+  "messagingSenderId": "545109501893",
+  "appId": "1:545109501893:web:def06483aea46101334dac"
 };
 /*__FB_CONFIG_END__*/
 
@@ -2318,6 +2318,7 @@ service cloud.firestore {
 
     accessibleRooms = [];
     let missingCount = 0;
+    let firstRejectErr = null;
     results.forEach((res, idx) => {
       const rid = FIXED_ROOM_IDS[idx];
       if (res.status === 'fulfilled') {
@@ -2335,10 +2336,24 @@ service cloud.firestore {
         } else {
           missingCount++;
         }
+      } else if (!firstRejectErr) {
+        firstRejectErr = res.reason;
       }
     });
 
     const isAdmin = isSuperAdminUser();
+    if (isAdmin && accessibleRooms.length === 0 && missingCount === 0 && firstRejectErr) {
+      statusEl.innerHTML = `⚠️ <strong>讀取雲端資料庫失敗</strong>：${escapeHtml(explainFirebaseError(firstRejectErr))}`;
+      const fixBtn = document.createElement('button');
+      fixBtn.type = 'button';
+      fixBtn.className = 'btn btn-warning';
+      fixBtn.style.marginTop = '8px';
+      fixBtn.textContent = '🔧 開啟連線精靈複製安全規則';
+      fixBtn.onclick = openFirebaseWizard;
+      gridEl.appendChild(fixBtn);
+      updateRoomSwitcherUI();
+      return;
+    }
     if (isAdmin && missingCount > 0 && accessibleRooms.length === 0) {
       statusEl.innerHTML = '✨ <strong>雲端尚未建立 5 個房間</strong>！請點上方「<strong>👑 管理 5 個房間與名單</strong>」填入學生信箱並一鍵建立。';
       const quickInitBtn = document.createElement('button');
