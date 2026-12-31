@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>心智圖教學記憶工具（線上協作＋作者追蹤版 v2.1）</title>
-  <!-- Firebase Compat SDK（離線開啟時會自動降級為純單機模式，不影響使用） -->
-  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+  <title>心智圖教學記憶工具（線上協作＋多語＋錄音轉文字 v2.3）</title>
+  <!-- Firebase SDK 改為僅於線上 http/https 環境動態載入，本機離線啟動 0 延遲 -->
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -907,6 +904,97 @@
       background: #eff6ff;
       color: #1d4ed8;
     }
+
+    /* v2.2 休息遮屏覆蓋層（F8）與本機自動存檔標籤 */
+    #blank_screen_overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #020617 100%);
+      color: #f8fafc;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 4100;
+      cursor: pointer;
+      user-select: none;
+      padding: 24px;
+      text-align: center;
+    }
+    #blank_screen_clock {
+      font-size: clamp(3rem, 9vw, 6.5rem);
+      font-weight: 700;
+      font-family: Consolas, 'Segoe UI', monospace;
+      letter-spacing: 4px;
+      color: #38bdf8;
+      text-shadow: 0 6px 28px rgba(56, 189, 248, 0.35);
+    }
+    #blank_screen_msg {
+      font-size: clamp(1.3rem, 3vw, 2.2rem);
+      font-weight: 600;
+      color: #e2e8f0;
+      max-width: 780px;
+      padding: 8px 18px;
+      border-radius: 12px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      cursor: text;
+    }
+    #blank_screen_msg:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: #38bdf8;
+    }
+    #blank_screen_hint {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-top: 8px;
+    }
+    .status-pill.local-saved { background: rgba(13, 148, 136, 0.92); }
+
+    /* v2.3 錄音轉文字（STT）樣式 */
+    .stt-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+    }
+    .stt-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 9px;
+      border-radius: 12px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .stt-live-badge.listening {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    #audio_stt_interim {
+      font-size: 12.5px;
+      color: #0284c7;
+      min-height: 18px;
+      margin: 4px 0 6px;
+      font-style: italic;
+    }
+    .stt-ai-details {
+      margin-top: 10px;
+      padding: 9px 11px;
+      background: #faf5ff;
+      border: 1px solid #d8b4fe;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #4c1d95;
+    }
+    .stt-ai-details summary {
+      cursor: pointer;
+      font-weight: bold;
+      user-select: none;
+    }
   </style>
 </head>
 <body class="bg-dark">
@@ -918,7 +1006,7 @@
         <button type="button" id="btn_open_firebase_wizard" class="btn btn-sm" style="background:#334155;">🔧 Firebase 連線精靈與一鍵打包</button>
         <div id="home_lang_dd" class="flag-dd"></div>
       </div>
-      <h1 id="home_title_h1">🧠 心智圖教學記憶工具（線上協作版 v2.1）</h1>
+      <h1 id="home_title_h1">🧠 心智圖教學記憶工具（線上＋本機版 v2.3）</h1>
       <p class="home-sub">支援 GitHub Pages + Firebase 即時共編（4小組＋全班大群組）｜離線單機一樣完整可用</p>
 
       <!-- ☁️ 線上協作大廳 -->
@@ -1015,6 +1103,7 @@
     <button id="pill_home" class="status-pill folder-bound" title="回大廳：切換線上房間或本機檔案">🏠 大廳</button>
     <select id="room_switcher" title="快速切換您有權限的線上房間"></select>
     <span id="pill_cloud_status" class="status-pill cloud-synced" style="display:none; cursor:default;">☁️ 已同步</span>
+    <span id="pill_local_save_status" class="status-pill local-saved" style="display:none; cursor:default;">💾 已自動存檔</span>
     <span id="pill_presence" class="status-pill" style="display:none; cursor:default; background:rgba(15,23,42,0.88);">🟢 1人在線</span>
     <button id="pill_admin_tools" class="status-pill admin-pill" style="display:none;" title="最高管理員：名單設定、派發至4組、彙整4組成果">👑 房主工具</button>
     <button id="pill_show_authors" class="status-pill" title="在每個節點下方顯示／隱藏建立者與修改者姓名">🏷️ 作者：關</button>
@@ -1042,6 +1131,8 @@
     <button id="pill_sound" class="status-pill" title="開啟或關閉提示音">音效：開</button>
     <button id="pill_senior" class="status-pill" title="一鍵切換護眼大字（全站介面與字體同步放大）">🔍 護眼大字</button>
     <button id="pill_zen" class="status-pill" title="純淨投影／錄影模式（按 F9 或 Esc 恢復）">👁️ 純淨</button>
+    <button id="pill_fullscreen" class="status-pill" title="一鍵進入／退出滿版全螢幕">⛶ 全螢幕</button>
+    <button id="pill_blank_screen" class="status-pill" title="暫時遮蔽畫面（休息／防劇透，快捷鍵 F8）">🙈 遮屏</button>
     <button id="pill_sys_settings" class="status-pill" title="統一系統設定">⚙️ 設定</button>
     <span id="mastery_stat_pill" class="status-pill" title="已標記熟練度的節點統計" style="display:none;">🟢 0%</span>
   </div>
@@ -1167,7 +1258,7 @@
     <div id="bottom_right_bar">
       <button id="btn_zoom_indicator" title="目前畫布比例（點擊重設為 100% 並置中）">100%</button>
       <button id="btn_quick_palette" title="切換畫布底圖與節點配色主題">🎨 配色：深色簡報</button>
-      <div id="attribution">線上協作版 v2.1｜改編自 <a href="https://kentxchang.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:#ffd54f;text-decoration:none;font-weight:bold;">阿剛老師</a> &amp; excelpython185</div>
+      <div id="attribution">線上＋本機版 v2.3｜改編自 <a href="https://kentxchang.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:#ffd54f;text-decoration:none;font-weight:bold;">阿剛老師</a> &amp; excelpython185</div>
     </div>
   </div>
 
@@ -1432,7 +1523,7 @@
   <!-- 彈窗：分頁式系統設定與操作說明中心 -->
   <div id="sys_settings_modal_overlay" class="modal-overlay">
     <div class="modal-content" style="max-width:860px;">
-      <h2>⚙️ 系統設定與操作說明中心（v2.0 線上協作版）</h2>
+      <h2>⚙️ 系統設定與操作說明中心（v2.3）</h2>
       <div class="center-tabs">
         <button type="button" class="center-tab-btn active" data-ctab="settings">⚙️ 系統預設與介面</button>
         <button type="button" class="center-tab-btn" data-ctab="guide">📖 功能速查</button>
@@ -1484,6 +1575,27 @@
             </div>
             <button type="button" id="btn_sys_open_tts" class="btn btn-primary btn-sm">🗣️ 調整語音朗讀（男／女聲／語速）</button>
           </div>
+          <div style="background:#f8fafc; padding:11px 14px; border-radius:8px; border:1px solid #e2e8f0; display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center;">
+            <div style="display:flex; flex-direction:column; gap:7px;">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:bold; font-size:13.5px; color:#1e293b; cursor:pointer;">
+                <input type="checkbox" id="sys_skip_lobby_checkbox">
+                <span>🚀 本機開啟時略過大廳（直進上次草稿畫布）</span>
+              </label>
+              <label style="display:flex; align-items:center; gap:8px; font-weight:bold; font-size:13.5px; color:#1e293b; cursor:pointer;">
+                <input type="checkbox" id="sys_folder_autosave_checkbox" checked>
+                <span>💾 綁定本機資料夾時，修改後 2 秒自動存檔</span>
+              </label>
+            </div>
+            <div>
+              <label style="display:block; font-weight:bold; font-size:13.5px; color:#1e293b; margin-bottom:5px;">📐 開啟檔案／進房預設顯示比例：</label>
+              <select id="sys_default_zoom_select" class="modal-input">
+                <option value="fit">自動適應視窗（Fit）</option>
+                <option value="1">固定 100% 置中</option>
+                <option value="1.15">固定 115%（稍大護眼）</option>
+                <option value="1.3">固定 130%（大屏推薦）</option>
+              </select>
+            </div>
+          </div>
           <div style="background:#f8fafc; padding:11px 14px; border-radius:8px; border:1px solid #e2e8f0;">
             <div id="lbl_sys_ui_toggles" style="font-weight:bold; font-size:13.5px; color:#1e293b; margin-bottom:8px;">🧩 外層狀態列按鈕顯示開關：</div>
             <div class="ui-toggle-grid">
@@ -1495,6 +1607,8 @@
               <label><input type="checkbox" data-ui-key="sound" checked> <span id="lbl_ui_sound">音效開關鈕</span></label>
               <label><input type="checkbox" data-ui-key="senior" checked> <span id="lbl_ui_senior">🔍 護眼大字鈕</span></label>
               <label><input type="checkbox" data-ui-key="zen" checked> <span id="lbl_ui_zen">👁️ 純淨投影鈕</span></label>
+              <label><input type="checkbox" data-ui-key="fullscreen" checked> <span>⛶ 全螢幕鈕</span></label>
+              <label><input type="checkbox" data-ui-key="blankScreen" checked> <span>🙈 一鍵遮屏鈕 (F8)</span></label>
               <label><input type="checkbox" data-ui-key="shortcutHint" checked> <span id="lbl_ui_shortcutHint">左下角提示列</span></label>
             </div>
           </div>
@@ -1510,6 +1624,13 @@
   </div>
 
   <button id="btn_exit_zen" title="恢復顯示工具列（F9 / Esc）">👁️ 恢復介面 (Esc)</button>
+  <!-- v2.2 一鍵遮屏／休息覆蓋層（F8） -->
+  <div id="blank_screen_overlay">
+    <div id="blank_screen_clock">00:00:00</div>
+    <div id="blank_screen_msg" title="點擊此文字可自訂休息提示語">⏸️ 畫面暫時遮蔽・討論思考中</div>
+    <div id="blank_screen_hint">點擊空白處，或按 F8 / Esc 立即恢復心智圖畫面</div>
+  </div>
+
   <div id="minimap_box" title="點擊小地圖任一處快速移動視角">
     <canvas id="minimap_canvas" width="196" height="128"></canvas>
   </div>
@@ -1537,37 +1658,104 @@
     </div>
   </div>
 
-  <!-- 彈窗：錄音與播放 -->
+  <!-- 彈窗：錄音、播放與語音轉文字（v2.3） -->
   <div id="audio_modal_overlay" class="modal-overlay">
-    <div class="modal-content" style="max-width:540px;">
-      <h2>🎙️ 節點語音錄音</h2>
+    <div class="modal-content" style="max-width:650px;">
+      <h2 id="audio_modal_title">🎙️ 節點語音錄音與轉文字</h2>
       <p id="audio_target_label" class="modal-subtitle"></p>
       <div class="modal-body">
-        <div class="hint-box">
-          線上房間模式：錄音完成後會自動壓縮並同步給全組組員聆聽（建議每段 60 秒內，確保極速同步）。<br>
-          單機模式：可內嵌於節點或另存音檔至本機資料夾。
+        <div class="hint-box" id="audio_modal_hint">
+          線上房間模式：錄音與逐字稿會自動同步給全組組員（建議每段 60 秒內）。<br>
+          支援「<strong>錄音同步轉文字（免費內建）</strong>」與「<strong>已存錄音事後 AI 精準轉錄（選用 Gemini Key）</strong>」。
         </div>
-        <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
-          <label style="font-size:13px; font-weight:bold; color:#334155;">錄音品質（Opus 壓縮）：</label>
-          <select id="select_audio_bitrate" class="modal-input" style="width:auto; padding:6px 10px; font-size:13px;">
-            <option value="24000" selected>省空間語音（24 kbps，線上推薦）</option>
-            <option value="48000">標準語音（48 kbps）</option>
-            <option value="96000">清晰音質（96 kbps）</option>
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+          <label style="font-size:13px; font-weight:bold; color:#334155;" id="lbl_audio_quality">錄音品質：</label>
+          <select id="select_audio_bitrate" class="modal-input" style="width:auto; padding:5px 9px; font-size:13px;">
+            <option value="24000" selected>省空間（24 kbps，線上推薦）</option>
+            <option value="48000">標準（48 kbps）</option>
+            <option value="96000">清晰（96 kbps）</option>
+          </select>
+          <label style="font-size:13px; font-weight:bold; color:#334155;" id="lbl_stt_lang">辨識語言：</label>
+          <select id="select_stt_lang" class="modal-input" style="width:auto; padding:5px 9px; font-size:13px;">
+            <option value="auto" selected>自動跟隨介面語言</option>
+            <option value="zh-TW">繁體中文（台灣）</option>
+            <option value="zh-CN">简体中文（中国）</option>
+            <option value="en-US">English (US)</option>
+            <option value="ja-JP">日本語</option>
+            <option value="ko-KR">한국어</option>
+            <option value="vi-VN">Tiếng Việt</option>
+            <option value="id-ID">Bahasa Indonesia</option>
+            <option value="th-TH">ไทย</option>
+            <option value="es-ES">Español</option>
+            <option value="fr-FR">Français</option>
+            <option value="de-DE">Deutsch</option>
+            <option value="pt-BR">Português</option>
+            <option value="it-IT">Italiano</option>
+            <option value="ru-RU">Русский</option>
           </select>
         </div>
-        <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap;">
+
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:bold; color:#0369a1; cursor:pointer;">
+            <input type="checkbox" id="audio_stt_live_chk" checked>
+            <span id="lbl_stt_live_chk">錄音時同步語音轉文字（免費內建，Chrome / Edge）</span>
+          </label>
+        </div>
+
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap;">
           <button id="btn_audio_start" class="btn btn-danger">⏺ 開始錄音</button>
           <button id="btn_audio_stop" class="btn btn-primary" disabled>⏹ 停止錄音</button>
+          <button id="btn_stt_only_toggle" class="btn" style="background-image:linear-gradient(45deg,#0ea5e9,#0284c7);" title="不存音檔，只用語音直接打字（若設備同時錄音有衝突時可用）">🗣️ 純語音打字</button>
           <span id="audio_timer" style="font-weight:bold; color:#e11d48; font-size:15px;">00:00</span>
           <span id="audio_size_info" style="font-size:12px; color:#64748b;"></span>
         </div>
+
         <div id="audio_player_box" style="display:none; background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0;">
           <audio id="audio_player" controls style="width:100%;"></audio>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="margin-top:10px; display:flex; gap:7px; flex-wrap:wrap;">
+            <button id="btn_audio_ai_transcribe" class="btn" style="background-image:linear-gradient(45deg,#8b5cf6,#6d28d9);" title="使用本機設定的 Gemini API Key，將已存錄音精準轉成帶標點文字">✨ AI 事後轉逐字稿</button>
+            <button id="btn_audio_ai_to_children" class="btn" style="background-image:linear-gradient(45deg,#ec4899,#be185d);" title="讓 AI 直接從錄音整理重點並建立成此節點的子分支">🌿 AI 轉成重點子節點</button>
             <button id="btn_audio_save_folder" class="btn btn-success">💾 另存本機音檔</button>
             <button id="btn_audio_clear" class="btn btn-danger">刪除語音</button>
           </div>
         </div>
+
+        <!-- 逐字稿與一鍵套用區 -->
+        <div class="stt-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <strong style="font-size:13.5px; color:#0c4a6e;" id="lbl_audio_transcript">📝 語音逐字稿（自動隨節點同步儲存，可直接修改）：</strong>
+            <span id="audio_stt_status" class="stt-live-badge">待命</span>
+          </div>
+          <div id="audio_stt_interim"></div>
+          <textarea id="audio_transcript_input" class="modal-input" rows="4" placeholder="開始錄音（或按「純語音打字」／「AI 事後轉逐字稿」）後，辨識出的文字會出現在這裡..."></textarea>
+          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btn_stt_to_note" class="btn btn-success btn-sm">📝 存入節點註解</button>
+            <button type="button" id="btn_stt_to_topic" class="btn btn-primary btn-sm">🏷️ 套用為節點文字</button>
+            <button type="button" id="btn_stt_split_children" class="btn btn-warning btn-sm">🌿 依句拆成子節點</button>
+            <button type="button" id="btn_stt_copy" class="btn btn-sm" style="background:#475569;">📋 複製文字</button>
+            <button type="button" id="btn_stt_clear" class="btn btn-danger btn-sm">清除文字</button>
+          </div>
+        </div>
+
+        <!-- 選用：Gemini AI 事後轉錄設定（僅存老師本機瀏覽器，絕不上傳雲端） -->
+        <details class="stt-ai-details" id="audio_ai_settings_box">
+          <summary id="lbl_ai_stt_summary">✨ 進階：設定 Gemini API Key（將「已存檔舊錄音／學生錄音」事後高精準轉文字）</summary>
+          <div style="margin-top:8px; line-height:1.55;">
+            <div style="margin-bottom:6px; color:#5b21b6;">
+              🔒 安全設計：API Key <strong>只儲存在您目前這台電腦的瀏覽器（localStorage）</strong>，絕不會上傳到 GitHub 或分享給學生。
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <input type="password" id="gemini_api_key_input" class="modal-input" style="flex:1; min-width:200px; padding:6px 9px; font-size:13px;" placeholder="貼上 Google AI Studio 的 Gemini API Key (AIzaSy...)">
+              <select id="select_gemini_model" class="modal-input" style="width:auto; padding:6px 8px; font-size:12.5px;">
+                <option value="gemini-2.5-flash" selected>gemini-2.5-flash（推薦・快）</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro（高精度）</option>
+                <option value="gemini-2.0-flash">gemini-2.0-flash（備用）</option>
+              </select>
+              <button type="button" id="btn_save_gemini_key" class="btn btn-primary btn-sm">儲存 Key</button>
+              <button type="button" id="btn_clear_gemini_key" class="btn btn-danger btn-sm">清除</button>
+            </div>
+          </div>
+        </details>
       </div>
       <div class="modal-buttons"><button id="btn_close_audio" class="btn">完成關閉</button></div>
     </div>
@@ -1871,6 +2059,13 @@ service cloud.firestore {
   let recTimerInterval = null;
   let recSeconds = 0;
   let lastRecordedBlob = null;
+  const STORAGE_KEY_GEMINI_KEY = 'mindmap_gemini_api_key_v23';
+  const STORAGE_KEY_GEMINI_MODEL = 'mindmap_gemini_model_v23';
+  const STORAGE_KEY_STT_LANG = 'mindmap_stt_lang_v23';
+  let speechRec = null;
+  let speechRecWanted = false;
+  let sttOnlyActive = false;
+  let sttFinalBase = '';
 
   // 本機資料夾與教學工具狀態
   let workDirHandle = null;
@@ -1920,92 +2115,337 @@ service cloud.firestore {
   let cloudSyncTimer = null;
   let isApplyingRemote = false;
   const STORAGE_KEY_SHOW_AUTHORS = 'mindmap_show_authors_v21';
+  const STORAGE_KEY_SKIP_LOBBY = 'mindmap_skip_lobby_local_v22';
+  const STORAGE_KEY_FOLDER_AUTOSAVE = 'mindmap_folder_autosave_v22';
+  const STORAGE_KEY_DEFAULT_ZOOM = 'mindmap_default_zoom_v22';
+  const STORAGE_KEY_BLANK_MSG = 'mindmap_blank_msg_v22';
+  let skipLobbyLocal = localStorage.getItem(STORAGE_KEY_SKIP_LOBBY) === 'on';
+  let folderAutoSaveEnabled = localStorage.getItem(STORAGE_KEY_FOLDER_AUTOSAVE) !== 'off';
+  let defaultZoomPref = localStorage.getItem(STORAGE_KEY_DEFAULT_ZOOM) || 'fit';
+  let blankScreenMsg = localStorage.getItem(STORAGE_KEY_BLANK_MSG) || '⏸️ 畫面暫時遮蔽・討論思考中';
+  let localAutoSaveTimer = null;
+  let blankClockTimer = null;
+  let firebaseSdkPromise = null;
   let showAuthorTags = localStorage.getItem(STORAGE_KEY_SHOW_AUTHORS) === 'on';
   let authorFilterEmail = '';
   const AUTHOR_BADGE_COLORS = ['#38bdf8', '#f472b6', '#4ade80', '#facc15', '#c084fc', '#fb923c', '#2dd4bf', '#f87171', '#a3e635', '#818cf8'];
 
-  // ==================== 多國語系精簡核心 ====================
-  const LANG_ORDER = [["auto","🌐"],["zh-TW","🇹🇼"],["zh-CN","🇨🇳"],["en","🇺🇸"],["ja","🇯🇵"],["ko","🇰🇷"]];
+  // ==================== 完整 14 國語言（+ Auto 自動偵測）與彩色國旗選單 ====================
+  const LANG_ORDER = [
+    ["auto", "🌐"], ["zh-TW", "🇹🇼"], ["zh-CN", "🇨🇳"], ["en", "🇺🇸"],
+    ["ja", "🇯🇵"], ["ko", "🇰🇷"], ["pt", "🇧🇷"], ["es", "🇪🇸"],
+    ["fr", "🇫🇷"], ["de", "🇩🇪"], ["id", "🇮🇩"], ["vi", "🇻🇳"],
+    ["it", "🇮🇹"], ["ru", "🇷🇺"], ["th", "🇹🇭"]
+  ];
   const FLAG_SVGS = {
     "auto": '<svg class="flag-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="4.5" ry="10" fill="none" stroke="#38bdf8" stroke-width="1.2"/><line x1="2" y1="12" x2="22" y2="12" stroke="#38bdf8" stroke-width="1.2"/></svg>',
     "zh-TW": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fe0000"/><rect width="15" height="10" fill="#000095"/><circle cx="7.5" cy="5" r="2.8" fill="#fff"/></svg>',
     "zh-CN": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#de2910"/><polygon points="5,3 6,6 9,6 6.5,7.8 7.5,10.5 5,8.8 2.5,10.5 3.5,7.8 1,6 4,6" fill="#ffde00"/></svg>',
     "en": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#b22234"/><path d="M0,2.5h30M0,6.5h30M0,10.5h30M0,14.5h30M0,18.5h30" stroke="#fff" stroke-width="1.6"/><rect width="13" height="10.5" fill="#3c3b6e"/></svg>',
     "ja": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.5" fill="#bc002d"/></svg>',
-    "ko": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M15,5 A5,5 0 0,1 15,15 A2.5,2.5 0 0,1 15,10 A2.5,2.5 0 0,0 15,5 Z" fill="#cd2e3a"/><path d="M15,15 A5,5 0 0,1 15,5 A2.5,2.5 0 0,0 15,10 A2.5,2.5 0 0,1 15,15 Z" fill="#0047a0"/></svg>'
+    "ko": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M15,5 A5,5 0 0,1 15,15 A2.5,2.5 0 0,1 15,10 A2.5,2.5 0 0,0 15,5 Z" fill="#cd2e3a"/><path d="M15,15 A5,5 0 0,1 15,5 A2.5,2.5 0 0,0 15,10 A2.5,2.5 0 0,1 15,15 Z" fill="#0047a0"/></svg>',
+    "pt": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#009c3b"/><polygon points="15,2 27,10 15,18 3,10" fill="#ffdf00"/><circle cx="15" cy="10" r="4" fill="#002776"/></svg>',
+    "es": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg>',
+    "fr": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ed2939"/></svg>',
+    "de": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="6.7" fill="#000"/><rect y="6.7" width="30" height="6.7" fill="#dd0000"/><rect y="13.3" width="30" height="6.7" fill="#ffce00"/></svg>',
+    "id": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="10" fill="#ce1126"/><rect y="10" width="30" height="10" fill="#fff"/></svg>',
+    "vi": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d"/><polygon points="15,4 16.5,8.5 21,8.5 17.3,11.2 18.7,15.5 15,12.8 11.3,15.5 12.7,11.2 9,8.5 13.5,8.5" fill="#ffff00"/></svg>',
+    "it": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/></svg>',
+    "ru": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="6.7" fill="#fff"/><rect y="6.7" width="30" height="6.7" fill="#0039a6"/><rect y="13.3" width="30" height="6.7" fill="#d52b1e"/></svg>',
+    "th": '<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#a51931"/><rect y="3.3" width="30" height="13.4" fill="#f4f5f8"/><rect y="6.7" width="30" height="6.6" fill="#2d2a4a"/></svg>'
   };
-  const I18N = {
+
+  const LANG_TO_BCP47 = {
+    "zh-TW": "zh-TW", "zh-CN": "zh-CN", "en": "en-US", "ja": "ja-JP", "ko": "ko-KR",
+    "pt": "pt-BR", "es": "es-ES", "fr": "fr-FR", "de": "de-DE", "id": "id-ID",
+    "vi": "vi-VN", "it": "it-IT", "ru": "ru-RU", "th": "th-TH"
+  };
+
+  const BASE_EN = {
+    langName: "English", auto_label: "Auto-Detect",
+    docTitle: "MindMap Teaching & Memory Studio (Online + Offline v2.3)",
+    homeTitle: "🧠 MindMap Teaching & Memory Studio (v2.3)",
+    homeSub: "GitHub Pages + Firebase Live Collaboration (4 Groups + Class) | 100% Offline Ready",
+    btnWizard: "🔧 Firebase Setup Wizard",
+    btnGoogleLogin: "Sign in with Google to Join Rooms",
+    linkEmailLogin: "Fallback: Sign in with Email / Password",
+    tplBarTitle: "📚 Choose a Template (for local new map or host dispatch):",
+    tpl_blank: "📄 Blank Map", tpl_reading: "📖 Reading Analysis", tpl_5w1h: "🔍 5W1H Thinking",
+    tpl_vocab: "🔤 Vocab Memory Tree", tpl_study: "📅 Study / Project Plan",
+    homeNewTitle: "New Local Project (Folder)", homeNewDesc: "Auto-create project folder & audio subfolder",
+    homeOpenTitle: "Open Local Folder", homeOpenDesc: "Open a project folder or browse parent folder",
+    homeDraft: "📝 Offline Quick Draft", homeResume: "↩ Resume Last Offline Draft",
+    pill_home: "🏠 Lobby", pill_admin_tools: "👑 Host Tools",
+    pill_authors_off: "🏷️ Authors: OFF", pill_authors_on: "🏷️ Authors: ON",
+    pill_author_stats: "📊 Contributions",
+    pill_draw: "✏️ Pen", pill_teach: "🎓 Teach Tools ▾", pill_teach_open: "🎓 Teach Tools ▴",
+    pill_cloze: "🙈 Cloze", pill_flashcard: "🃏 Cards", pill_step: "🌱 Step",
+    pill_tts: "🗣️ Read", pill_tts_cfg: "⚙️ Voice", pill_spotlight: "🔦 Focus",
+    pill_timer: "⏱️ Timer", pill_lottery: "🎲 Pick", pill_scoreboard: "🏆 Score",
+    pill_outliner: "📑 Outline", pill_minimap: "🗺️ Map",
+    pill_senior: "🔍 Large UI", pill_senior_on: "🔍 Large UI: ON",
+    pill_zen: "👁️ Zen", pill_fs: "⛶ Fullscreen", pill_fs_exit: "🗗 Exit FS",
+    pill_blank: "🙈 Blank", pill_settings: "⚙️ Settings",
+    drag_free: "Drag: Free Move", drag_tree: "Drag: Reparent",
+    export_all: "Export: All", export_sub: "Export: Subtree",
+    rel_off: "Link: OFF", rel_on: "Link: Pick Target",
+    sound_on: "Sound: ON", sound_off: "Sound: OFF",
+    btn_new_map: "New Blank", btn_open_json: "Open JSON", btn_save_json: "Backup JSON",
+    btn_undo: "↩ Undo", btn_redo: "↪ Redo", btn_open_palette: "🎨 Themes",
+    btn_open_md_import: "Import MD", btn_export_md: "Export MD",
+    btn_download_html: "Save HTML", btn_download_png: "Save PNG",
+    btn_download_worksheet: "📄 Cloze Sheet", btn_export_anki: "🃏 Export Anki",
+    btn_print_handout: "🖨️ A4 Handout", btn_copy_ai_prompt: "✨ AI Prompt",
+    btn_reset_layout: "Auto Layout", btn_fit_screen: "Fit Screen", btn_reset_view: "Reset View",
+    btn_search_open: "Search", btn_sys_settings_top: "⚙️ Settings", btn_help: "Help",
+    fab_add_child: "Add Child (Tab / Insert)", fab_add_sibling: "Add Sibling (Enter)",
+    fab_delete: "Delete Node (Delete)", fab_icon: "Icon", fab_note: "Note (📝)",
+    fab_link: "Hyperlink (🔗)", fab_attach: "Attach File (📎)", fab_image: "Node Image (🖼️)",
+    fab_audio: "Record / Speech-to-Text (🎙️)", fab_reorder: "Both Sides / One Side",
+    fab_toggle_all: "Expand / Collapse All", fab_presentation: "Presentation",
+    shape_rounded: "Level Shape: Rounded", shape_square: "Level Shape: Square",
+    shape_pill: "Level Shape: Pill", shape_underline: "Level Shape: Underline", shape_dashed: "Level Shape: Dashed",
+    exp_all: "Export: Entire Map", exp_sub: "Export: Selected Subtree",
+    pal_prefix: "🎨 Theme: ",
+    sys_title: "⚙️ Settings & Help Center (v2.3)",
+    tab_settings: "⚙️ Preferences & UI", tab_guide: "📖 Feature Guide", tab_shortcuts: "⌨️ Shortcuts & Tips",
+    lbl_sys_lang: "🌐 Interface Language:", lbl_sys_draw_exit: "✏️ On Exit Pen Mode:",
+    lbl_sys_palette: "🎨 Default Canvas Theme:", lbl_sys_drag_mode: "🖱️ Default Node Drag Mode:",
+    lbl_sys_sound: "🔊 Enable Sound Effects", lbl_sys_senior: "🔍 Large Text Mode (Eye-Care+)",
+    lbl_sys_ctrl_cloze: "📌 Enable Ctrl + Click for Cloze Pin / Re-hide",
+    btn_sys_open_tts: "🗣️ Voice & Speed Settings (TTS)",
+    lbl_sys_ui_toggles: "🧩 Top Status Bar Button Visibility:",
+    btn_sys_reset_all: "🔄 Factory Reset", btn_sys_save_close: "Save & Close",
+    shortcut_hint: "v2.3 | Arrows ↑↓←→ Navigate | Right-Click Menu | F8 Blank | F9 Zen | Ctrl+F Search | 🎙️ Voice-to-Text",
+    msg_cloze_pinned: "📌 Pinned for manual Cloze quiz", msg_cloze_unpinned: "Removed manual Cloze pin", msg_cloze_rehidden: "🙈 Node hidden again",
+    audio_title: "🎙️ Node Voice Recording & Speech-to-Text",
+    btn_audio_start: "⏺ Record", btn_audio_stop: "⏹ Stop", btn_stt_only: "🗣️ Dictate Only",
+    btn_ai_transcribe: "✨ AI Transcribe", btn_ai_children: "🌿 AI to Child Nodes",
+    btn_stt_to_note: "📝 Save to Note", btn_stt_to_topic: "🏷️ Use as Node Text",
+    btn_stt_split: "🌿 Split to Children", btn_stt_copy: "📋 Copy Text"
+  };
+
+  const I18N_RAW = {
     "zh-TW": {
       langName: "繁體中文", auto_label: "自動偵測 (Auto)",
+      docTitle: "心智圖教學記憶工具（線上協作＋多語＋錄音轉文字 v2.3）",
+      homeTitle: "🧠 心智圖教學記憶工具（線上＋本機版 v2.3）",
+      homeSub: "支援 GitHub Pages + Firebase 即時共編（4小組＋全班大群組）｜離線單機一樣完整可用",
+      btnWizard: "🔧 Firebase 連線精靈與一鍵打包",
+      btnGoogleLogin: "使用 Google 帳號登入線上房間",
+      linkEmailLogin: "備用：改用信箱／密碼登入",
+      tplBarTitle: "📚 開新圖範本（適用於離線新檔或房主建立新圖）：",
+      tpl_blank: "📄 空白心智圖", tpl_reading: "📖 課文分析", tpl_5w1h: "🔍 5W1H 思考法",
+      tpl_vocab: "🔤 英文單字記憶樹", tpl_study: "📅 專案／讀書計畫",
+      homeNewTitle: "單機開新檔（本機資料夾）", homeNewDesc: "自動建立專案資料夾與「錄音/」子資料夾",
+      homeOpenTitle: "從本機資料夾開啟舊檔", homeOpenDesc: "選擇單一專案資料夾或母資料夾清單",
+      homeDraft: "📝 純離線快速草稿", homeResume: "↩ 繼續上次離線草稿",
+      pill_home: "🏠 大廳", pill_admin_tools: "👑 房主工具",
+      pill_authors_off: "🏷️ 作者：關", pill_authors_on: "🏷️ 作者：開",
+      pill_author_stats: "📊 分工統計",
+      pill_draw: "✏️ 畫筆", pill_teach: "🎓 教學工具 ▾", pill_teach_open: "🎓 教學工具 ▴",
+      pill_cloze: "🙈 挖空", pill_flashcard: "🃏 閃卡", pill_step: "🌱 逐層",
+      pill_tts: "🗣️ 朗讀", pill_tts_cfg: "⚙️ 語音", pill_spotlight: "🔦 聚光燈",
+      pill_timer: "⏱️ 計時", pill_lottery: "🎲 抽籤", pill_scoreboard: "🏆 計分板",
+      pill_outliner: "📑 大綱", pill_minimap: "🗺️ 小地圖",
+      pill_senior: "🔍 護眼大字", pill_senior_on: "🔍 護眼大字：開",
+      pill_zen: "👁️ 純淨", pill_fs: "⛶ 全螢幕", pill_fs_exit: "🗗 退出全螢幕",
+      pill_blank: "🙈 遮屏", pill_settings: "⚙️ 設定",
       drag_free: "拖曳：自由移動", drag_tree: "拖曳：改掛層級",
       export_all: "匯出：全部", export_sub: "匯出：選取子樹",
       rel_off: "關聯線：關", rel_on: "關聯線：點選目標節點",
       sound_on: "音效：開", sound_off: "音效：關",
-      pill_draw: "✏️ 畫筆", pill_teach: "🎓 教學工具 ▾", pill_teach_open: "🎓 教學工具 ▴",
-      pill_step: "🌱 逐層", pill_spotlight: "🔦 聚光燈",
-      pill_senior: "🔍 護眼大字", pill_senior_on: "🔍 護眼大字：開",
+      btn_new_map: "新增空白圖", btn_open_json: "開啟本機檔", btn_save_json: "本機備份檔",
+      btn_undo: "↩ 復原", btn_redo: "↪ 重做", btn_open_palette: "🎨 配色主題",
+      btn_open_md_import: "匯入 MD", btn_export_md: "匯出 MD",
+      btn_download_html: "下載 HTML", btn_download_png: "下載 PNG",
+      btn_download_worksheet: "📄 挖空學習單", btn_export_anki: "🃏 匯出 Anki",
+      btn_print_handout: "🖨️ A4 講義", btn_copy_ai_prompt: "✨ AI 提示詞",
+      btn_reset_layout: "整理排版", btn_fit_screen: "適應視窗", btn_reset_view: "重設視角",
+      btn_search_open: "搜尋", btn_sys_settings_top: "⚙️ 系統設定", btn_help: "說明",
+      fab_add_child: "新增子節點（Tab / Insert）", fab_add_sibling: "新增同階節點（Enter）",
+      fab_delete: "刪除節點（Delete）", fab_icon: "小圖標", fab_note: "註解（📝）",
+      fab_link: "超連結（🔗）", fab_attach: "連結文件（📎）", fab_image: "畫紙圖片（🖼️）",
+      fab_audio: "錄音／語音轉文字（🎙️）", fab_reorder: "左右排列／單側排列",
+      fab_toggle_all: "展開／收合全部", fab_presentation: "簡報模式",
+      shape_rounded: "同層形狀：經典圓角", shape_square: "同層形狀：方正商務",
+      shape_pill: "同層形狀：膠囊圓弧", shape_underline: "同層形狀：極簡底線", shape_dashed: "同層形狀：虛線框",
+      exp_all: "匯出：整份心智圖", exp_sub: "匯出：僅選取節點與子樹",
       pal_prefix: "🎨 配色：",
-      msg_cloze_pinned: "📌 已指定為手動考題挖空", msg_cloze_unpinned: "已取消手動考題挖空", msg_cloze_rehidden: "🙈 已重新蓋回此節點"
+      sys_title: "⚙️ 系統設定與操作說明中心（v2.3）",
+      tab_settings: "⚙️ 系統預設與介面", tab_guide: "📖 功能速查", tab_shortcuts: "⌨️ 快捷鍵與滑鼠密技",
+      lbl_sys_lang: "🌐 介面語言（Language）：", lbl_sys_draw_exit: "✏️ 離開畫筆時的預設行為：",
+      lbl_sys_palette: "🎨 預設畫布配色主題：", lbl_sys_drag_mode: "🖱️ 預設節點拖曳模式：",
+      lbl_sys_sound: "🔊 啟用按鍵與操作提示音", lbl_sys_senior: "🔍 啟用護眼大字（全站介面、按鈕與節點字體同步放大）",
+      lbl_sys_ctrl_cloze: "📌 啟用 Ctrl + 左鍵 快速指定挖空／重新蓋回",
+      btn_sys_open_tts: "🗣️ 調整語音朗讀（男／女聲／語速）",
+      lbl_sys_ui_toggles: "🧩 外層狀態列按鈕顯示開關：",
+      btn_sys_reset_all: "🔄 恢復出廠預設", btn_sys_save_close: "儲存並關閉",
+      shortcut_hint: "v2.3｜方向鍵 ↑↓←→ 導覽｜右鍵開選單｜F8 遮屏｜F9 純淨｜Ctrl+F 搜尋｜🎙️ 錄音轉文字",
+      msg_cloze_pinned: "📌 已指定為手動考題挖空", msg_cloze_unpinned: "已取消手動考題挖空", msg_cloze_rehidden: "🙈 已重新蓋回此節點",
+      audio_title: "🎙️ 節點語音錄音與轉文字",
+      btn_audio_start: "⏺ 開始錄音", btn_audio_stop: "⏹ 停止錄音", btn_stt_only: "🗣️ 純語音打字",
+      btn_ai_transcribe: "✨ AI 事後轉逐字稿", btn_ai_children: "🌿 AI 轉成重點子節點",
+      btn_stt_to_note: "📝 存入節點註解", btn_stt_to_topic: "🏷️ 套用為節點文字",
+      btn_stt_split: "🌿 依句拆成子節點", btn_stt_copy: "📋 複製文字"
     },
     "zh-CN": {
       langName: "简体中文", auto_label: "自动检测 (Auto)",
+      docTitle: "思维导图教学记忆工具（在线协作＋多语＋录音转文字 v2.3）",
+      homeTitle: "🧠 思维导图教学记忆工具（在线＋本地版 v2.3）",
+      homeSub: "支持 GitHub Pages + Firebase 实时共编（4小组＋全班大群组）｜离线单机同样完整可用",
+      btnWizard: "🔧 Firebase 连接向导与一键打包",
+      btnGoogleLogin: "使用 Google 账号登录在线房间",
+      linkEmailLogin: "备用：改用邮箱／密码登录",
+      tplBarTitle: "📚 选择新建模板（适用于离线新档或房主建图）：",
+      tpl_blank: "📄 空白导图", tpl_reading: "📖 课文分析", tpl_5w1h: "🔍 5W1H 思考法",
+      tpl_vocab: "🔤 英文单词记忆树", tpl_study: "📅 项目／读书计划",
+      homeNewTitle: "单机新建（本地文件夹）", homeNewDesc: "自动建立项目文件夹与「录音/」子文件夹",
+      homeOpenTitle: "从本地文件夹打开旧档", homeOpenDesc: "选择单一项目文件夹或母文件夹清单",
+      homeDraft: "📝 纯离线快速草稿", homeResume: "↩ 继续上次离线草稿",
+      pill_home: "🏠 大厅", pill_admin_tools: "👑 房主工具",
+      pill_authors_off: "🏷️ 作者：关", pill_authors_on: "🏷️ 作者：开",
+      pill_author_stats: "📊 分工统计",
+      pill_draw: "✏️ 画笔", pill_teach: "🎓 教学工具 ▾", pill_teach_open: "🎓 教学工具 ▴",
+      pill_cloze: "🙈 挖空", pill_flashcard: "🃏 闪卡", pill_step: "🌱 逐层",
+      pill_tts: "🗣️ 朗读", pill_tts_cfg: "⚙️ 语音", pill_spotlight: "🔦 聚光灯",
+      pill_timer: "⏱️ 计时", pill_lottery: "🎲 抽签", pill_scoreboard: "🏆 计分板",
+      pill_outliner: "📑 大纲", pill_minimap: "🗺️ 小地图",
+      pill_senior: "🔍 护眼大字", pill_senior_on: "🔍 护眼大字：开",
+      pill_zen: "👁️ 纯净", pill_fs: "⛶ 全屏", pill_fs_exit: "🗗 退出全屏",
+      pill_blank: "🙈 遮屏", pill_settings: "⚙️ 设置",
       drag_free: "拖拽：自由移动", drag_tree: "拖拽：改挂层级",
       export_all: "导出：全部", export_sub: "导出：选中子树",
       rel_off: "关联线：关", rel_on: "关联线：点选目标节点",
       sound_on: "音效：开", sound_off: "音效：关",
-      pill_draw: "✏️ 画笔", pill_teach: "🎓 教学工具 ▾", pill_teach_open: "🎓 教学工具 ▴",
-      pill_step: "🌱 逐层", pill_spotlight: "🔦 聚光灯",
-      pill_senior: "🔍 护眼大字", pill_senior_on: "🔍 护眼大字：开",
+      btn_new_map: "新建空白图", btn_open_json: "打开本地档", btn_save_json: "本地备份档",
+      btn_undo: "↩ 撤销", btn_redo: "↪ 重做", btn_open_palette: "🎨 配色主题",
+      btn_open_md_import: "导入 MD", btn_export_md: "导出 MD",
+      btn_download_html: "下载 HTML", btn_download_png: "下载 PNG",
+      btn_download_worksheet: "📄 挖空学习单", btn_export_anki: "🃏 导出 Anki",
+      btn_print_handout: "🖨️ A4 讲义", btn_copy_ai_prompt: "✨ AI 提示词",
+      btn_reset_layout: "整理排版", btn_fit_screen: "适应窗口", btn_reset_view: "重设视角",
+      btn_search_open: "搜索", btn_sys_settings_top: "⚙️ 系统设置", btn_help: "说明",
+      fab_add_child: "新增子节点（Tab / Insert）", fab_add_sibling: "新增同级节点（Enter）",
+      fab_delete: "删除节点（Delete）", fab_icon: "小图标", fab_note: "批注（📝）",
+      fab_link: "超链接（🔗）", fab_attach: "链接文件（📎）", fab_image: "画纸图片（🖼️）",
+      fab_audio: "录音／语音转文字（🎙️）", fab_reorder: "左右排列／单侧排列",
+      fab_toggle_all: "展开／收起全部", fab_presentation: "演示模式",
+      shape_rounded: "同层形状：经典圆角", shape_square: "同层形状：方正商务",
+      shape_pill: "同层形状：胶囊圆弧", shape_underline: "同层形状：极简底线", shape_dashed: "同层形状：虚线框",
+      exp_all: "导出：整份思维导图", exp_sub: "导出：仅选中节点与子树",
       pal_prefix: "🎨 配色：",
-      msg_cloze_pinned: "📌 已指定为手动考题挖空", msg_cloze_unpinned: "已取消手动考题挖空", msg_cloze_rehidden: "🙈 已重新盖回此节点"
+      sys_title: "⚙️ 系统设置与操作说明中心（v2.3）",
+      tab_settings: "⚙️ 系统默认与界面", tab_guide: "📖 功能速查", tab_shortcuts: "⌨️ 快捷键与鼠标技巧",
+      lbl_sys_lang: "🌐 界面语言（Language）：", lbl_sys_draw_exit: "✏️ 退出画笔时的默认行为：",
+      lbl_sys_palette: "🎨 默认画布配色主题：", lbl_sys_drag_mode: "🖱️ 默认节点拖拽模式：",
+      lbl_sys_sound: "🔊 启用按键与操作提示音", lbl_sys_senior: "🔍 启用护眼大字（全站界面与节点字体放大）",
+      lbl_sys_ctrl_cloze: "📌 启用 Ctrl + 左键 快速指定挖空／重新盖回",
+      btn_sys_open_tts: "🗣️ 调整语音朗读（男／女声／语速）",
+      lbl_sys_ui_toggles: "🧩 外层状态栏按钮显示开关：",
+      btn_sys_reset_all: "🔄 恢复出厂默认", btn_sys_save_close: "保存并关闭",
+      shortcut_hint: "v2.3｜方向键 ↑↓←→ 导航｜右键开菜单｜F8 遮屏｜F9 纯净｜Ctrl+F 搜索｜🎙️ 录音转文字",
+      msg_cloze_pinned: "📌 已指定为手动考题挖空", msg_cloze_unpinned: "已取消手动考题挖空", msg_cloze_rehidden: "🙈 已重新盖回此节点",
+      audio_title: "🎙️ 节点语音录音与转文字",
+      btn_audio_start: "⏺ 开始录音", btn_audio_stop: "⏹ 停止录音", btn_stt_only: "🗣️ 纯语音打字",
+      btn_ai_transcribe: "✨ AI 事后转逐字稿", btn_ai_children: "🌿 AI 转成重点子节点",
+      btn_stt_to_note: "📝 存入节点批注", btn_stt_to_topic: "🏷️ 套用为节点文字",
+      btn_stt_split: "🌿 依句拆成子节点", btn_stt_copy: "📋 复制文字"
     },
-    "en": {
-      langName: "English", auto_label: "Auto-Detect",
-      drag_free: "Drag: Free Move", drag_tree: "Drag: Reparent",
-      export_all: "Export: All", export_sub: "Export: Subtree",
-      rel_off: "Link: OFF", rel_on: "Link: Pick Target",
-      sound_on: "Sound: ON", sound_off: "Sound: OFF",
-      pill_draw: "✏️ Pen", pill_teach: "🎓 Teach Tools ▾", pill_teach_open: "🎓 Teach Tools ▴",
-      pill_step: "🌱 Step", pill_spotlight: "🔦 Focus",
-      pill_senior: "🔍 Large UI", pill_senior_on: "🔍 Large UI: ON",
-      pal_prefix: "🎨 Theme: ",
-      msg_cloze_pinned: "📌 Pinned for Cloze quiz", msg_cloze_unpinned: "Removed Cloze pin", msg_cloze_rehidden: "🙈 Node hidden again"
-    },
+    "en": {},
     "ja": {
       langName: "日本語", auto_label: "自動検出 (Auto)",
-      drag_free: "移動：自由", drag_tree: "移動：階層変更",
-      export_all: "出力：全体", export_sub: "出力：ブランチ",
-      rel_off: "関連線：OFF", rel_on: "関連線：接続先を選択",
-      sound_on: "効果音：ON", sound_off: "効果音：OFF",
+      docTitle: "マインドマップ学習・協働ツール (v2.3)",
+      homeTitle: "🧠 マインドマップ学習・協働ツール (v2.3)",
+      homeSub: "GitHub Pages + Firebase リアルタイム共同編集｜オフライン単体利用にも対応",
+      btnWizard: "🔧 Firebase 接続設定", btnGoogleLogin: "Google アカウントでログイン",
+      linkEmailLogin: "メール／パスワードでログイン",
+      tplBarTitle: "📚 テンプレート選択：", tpl_blank: "📄 白紙マップ", tpl_reading: "📖 文章分析",
+      tpl_5w1h: "🔍 5W1H 思考法", tpl_vocab: "🔤 英単語記憶ツリー", tpl_study: "📅 学習・計画",
+      homeNewTitle: "ローカル新規作成（フォルダ）", homeOpenTitle: "ローカルフォルダから開く",
+      homeDraft: "📝 オフライン下書き", homeResume: "↩ 前回の下書きを再開",
+      pill_home: "🏠 ロビー", pill_admin_tools: "👑 管理者ツール",
+      pill_authors_off: "🏷️ 作成者：OFF", pill_authors_on: "🏷️ 作成者：ON", pill_author_stats: "📊 貢献統計",
       pill_draw: "✏️ ペン", pill_teach: "🎓 授業ツール ▾", pill_teach_open: "🎓 授業ツール ▴",
-      pill_step: "🌱 段階", pill_spotlight: "🔦 集中",
+      pill_cloze: "🙈 穴埋め", pill_flashcard: "🃏 カード", pill_step: "🌱 段階表示",
+      pill_tts: "🗣️ 読上げ", pill_tts_cfg: "⚙️ 音声", pill_spotlight: "🔦 集中",
+      pill_timer: "⏱️ タイマー", pill_lottery: "🎲 抽選", pill_scoreboard: "🏆 得点板",
+      pill_outliner: "📑 目次", pill_minimap: "🗺️ ミニマップ",
       pill_senior: "🔍 拡大表示", pill_senior_on: "🔍 拡大表示：ON",
-      pal_prefix: "🎨 配色：",
-      msg_cloze_pinned: "📌 穴埋め問題に設定", msg_cloze_unpinned: "穴埋め解除", msg_cloze_rehidden: "🙈 再び隠しました"
+      pill_zen: "👁️ 集中画面", pill_fs: "⛶ 全画面", pill_fs_exit: "🗗 解除", pill_blank: "🙈 隠す", pill_settings: "⚙️ 設定",
+      drag_free: "移動：自由", drag_tree: "移動：階層変更",
+      export_all: "出力：全体", export_sub: "出力：選択ブランチ",
+      rel_off: "関連線：OFF", rel_on: "関連線：接続先を選択", sound_on: "効果音：ON", sound_off: "効果音：OFF",
+      btn_new_map: "新規白紙", btn_open_json: "JSONを開く", btn_save_json: "JSON保存",
+      btn_undo: "↩ 元に戻す", btn_redo: "↪ やり直し", btn_open_palette: "🎨 配色",
+      btn_open_md_import: "MD読込", btn_export_md: "MD出力", btn_download_html: "HTML保存", btn_download_png: "PNG保存",
+      btn_download_worksheet: "📄 穴埋めシート", btn_export_anki: "🃏 Anki出力", btn_print_handout: "🖨️ A4プリント", btn_copy_ai_prompt: "✨ AIプロンプト",
+      btn_reset_layout: "整列", btn_fit_screen: "画面に合わせる", btn_reset_view: "視点リセット", btn_search_open: "検索", btn_sys_settings_top: "⚙️ 設定", btn_help: "ヘルプ",
+      pal_prefix: "🎨 配色：", sys_title: "⚙️ システム設定＆ヘルプ（v2.3）",
+      tab_settings: "⚙️ 基本設定・UI", tab_guide: "📖 機能ガイド", tab_shortcuts: "⌨️ ショートカット",
+      btn_sys_reset_all: "🔄 初期化", btn_sys_save_close: "保存して閉じる",
+      audio_title: "🎙️ 音声録音＆文字起こし", btn_audio_start: "⏺ 録音開始", btn_audio_stop: "⏹ 停止", btn_stt_only: "🗣️ 音声入力のみ",
+      btn_ai_transcribe: "✨ AI 文字起こし", btn_ai_children: "🌿 AI 子ノード生成",
+      btn_stt_to_note: "📝 メモへ保存", btn_stt_to_topic: "🏷️ ノード文字に適用", btn_stt_split: "🌿 文ごとに子ノード化", btn_stt_copy: "📋 コピー"
     },
     "ko": {
       langName: "한국어", auto_label: "자동 감지 (Auto)",
-      drag_free: "드래그: 자유 이동", drag_tree: "드래그: 계층 이동",
-      export_all: "내보내기: 전체", export_sub: "내보내기: 가지",
-      rel_off: "연결선: 끔", rel_on: "연결선: 대상 클릭",
-      sound_on: "효과음: 켬", sound_off: "효과음: 끔",
+      docTitle: "마인드맵 학습·협업 도구 (v2.3)",
+      homeTitle: "🧠 마인드맵 학습·협업 도구 (v2.3)",
+      homeSub: "GitHub Pages + Firebase 실시간 공동편집｜오프라인 단독 실행 지원",
+      btnWizard: "🔧 Firebase 연결 설정", btnGoogleLogin: "Google 계정으로 로그인",
+      tplBarTitle: "📚 템플릿 선택:", tpl_blank: "📄 빈 맵", tpl_reading: "📖 지문 분석",
+      tpl_5w1h: "🔍 5W1H 사고법", tpl_vocab: "🔤 영단어 암기 트리", tpl_study: "📅 학습 계획",
+      homeNewTitle: "로컬 새 파일 (폴더)", homeOpenTitle: "로컬 폴더 열기",
+      homeDraft: "📝 오프라인 초안", homeResume: "↩ 이전 초안 이어하기",
+      pill_home: "🏠 로비", pill_admin_tools: "👑 방장 도구",
+      pill_authors_off: "🏷️ 작성자: 끔", pill_authors_on: "🏷️ 작성자: 켬", pill_author_stats: "📊 기여 통계",
       pill_draw: "✏️ 펜", pill_teach: "🎓 수업 도구 ▾", pill_teach_open: "🎓 수업 도구 ▴",
-      pill_step: "🌱 단계별", pill_spotlight: "🔦 집중",
+      pill_cloze: "🙈 빈칸", pill_flashcard: "🃏 플래시카드", pill_step: "🌱 단계별",
+      pill_tts: "🗣️ 읽기", pill_tts_cfg: "⚙️ 음성", pill_spotlight: "🔦 집중",
+      pill_timer: "⏱️ 타이머", pill_lottery: "🎲 추첨", pill_scoreboard: "🏆 점수판",
+      pill_outliner: "📑 개요", pill_minimap: "🗺️ 미니맵",
       pill_senior: "🔍 큰 글씨", pill_senior_on: "🔍 큰 글씨: 켬",
-      pal_prefix: "🎨 테마: ",
-      msg_cloze_pinned: "📌 빈칸 지정됨", msg_cloze_unpinned: "빈칸 해제됨", msg_cloze_rehidden: "🙈 다시 숨김"
-    }
+      pill_zen: "👁️ 집중 화면", pill_fs: "⛶ 전체화면", pill_fs_exit: "🗗 종료", pill_blank: "🙈 가리기", pill_settings: "⚙️ 설정",
+      drag_free: "드래그: 자유 이동", drag_tree: "드래그: 계층 이동",
+      export_all: "내보내기: 전체", export_sub: "내보내기: 선택 가지",
+      rel_off: "연결선: 끔", rel_on: "연결선: 대상 클릭", sound_on: "효과음: 켬", sound_off: "효과음: 끔",
+      btn_new_map: "새 빈 맵", btn_open_json: "JSON 열기", btn_save_json: "JSON 백업",
+      btn_undo: "↩ 실행취소", btn_redo: "↪ 다시실행", btn_open_palette: "🎨 테마",
+      btn_open_md_import: "MD 가져오기", btn_export_md: "MD 내보내기", btn_download_html: "HTML 저장", btn_download_png: "PNG 저장",
+      btn_download_worksheet: "📄 빈칸 학습지", btn_export_anki: "🃏 Anki 내보내기", btn_print_handout: "🖨️ A4 유인물", btn_copy_ai_prompt: "✨ AI 프롬프트",
+      pal_prefix: "🎨 테마: ", sys_title: "⚙️ 설정 및 도움말 센터 (v2.3)",
+      tab_settings: "⚙️ 기본 설정", tab_guide: "📖 기능 안내", tab_shortcuts: "⌨️ 단축키",
+      btn_sys_reset_all: "🔄 초기화", btn_sys_save_close: "저장 및 닫기",
+      audio_title: "🎙️ 음성 녹음 및 텍스트 변환", btn_audio_start: "⏺ 녹음 시작", btn_audio_stop: "⏹ 정지", btn_stt_only: "🗣️ 음성 받아쓰기",
+      btn_ai_transcribe: "✨ AI 텍스트 변환", btn_ai_children: "🌿 AI 하위노드 생성",
+      btn_stt_to_note: "📝 메모에 저장", btn_stt_to_topic: "🏷️ 노드 텍스트로 적용", btn_stt_split: "🌿 문장별 분리", btn_stt_copy: "📋 복사"
+    },
+    "pt": { langName: "Português", auto_label: "Detectar idioma (Auto)", homeTitle: "🧠 Mapa Mental Estudo & Colaboração (v2.3)", btnGoogleLogin: "Entrar com Google", pill_home: "🏠 Início", pill_draw: "✏️ Caneta", pill_teach: "🎓 Ferramentas ▾", pill_teach_open: "🎓 Ferramentas ▴", pill_senior: "🔍 Texto Grande", pill_settings: "⚙️ Config", pill_authors_off: "🏷️ Autores: OFF", pill_authors_on: "🏷️ Autores: ON", pill_author_stats: "📊 Contribuições", audio_title: "🎙️ Gravação e Transcrição de Voz", btn_sys_save_close: "Salvar e Fechar" },
+    "es": { langName: "Español", auto_label: "Detectar idioma (Auto)", homeTitle: "🧠 Mapa Mental Estudio y Colaboración (v2.3)", btnGoogleLogin: "Iniciar sesión con Google", pill_home: "🏠 Inicio", pill_draw: "✏️ Lápiz", pill_teach: "🎓 Herramientas ▾", pill_teach_open: "🎓 Herramientas ▴", pill_senior: "🔍 Texto Grande", pill_settings: "⚙️ Ajustes", pill_authors_off: "🏷️ Autores: OFF", pill_authors_on: "🏷️ Autores: ON", pill_author_stats: "📊 Aportes", audio_title: "🎙️ Grabación y Transcripción de Voz", btn_sys_save_close: "Guardar y Cerrar" },
+    "fr": { langName: "Français", auto_label: "Détection auto (Auto)", homeTitle: "🧠 Carte Mentale Étude & Collaboration (v2.3)", btnGoogleLogin: "Connexion avec Google", pill_home: "🏠 Accueil", pill_draw: "✏️ Stylo", pill_teach: "🎓 Outils ▾", pill_teach_open: "🎓 Outils ▴", pill_senior: "🔍 Grand Texte", pill_settings: "⚙️ Paramètres", pill_authors_off: "🏷️ Auteurs: OFF", pill_authors_on: "🏷️ Auteurs: ON", pill_author_stats: "📊 Contributions", audio_title: "🎙️ Enregistrement & Transcription Vocale", btn_sys_save_close: "Enregistrer" },
+    "de": { langName: "Deutsch", auto_label: "Automatisch (Auto)", homeTitle: "🧠 MindMap Lern- & Teamtool (v2.3)", btnGoogleLogin: "Mit Google anmelden", pill_home: "🏠 Start", pill_draw: "✏️ Stift", pill_teach: "🎓 Lehrtools ▾", pill_teach_open: "🎓 Lehrtools ▴", pill_senior: "🔍 Große Schrift", pill_settings: "⚙️ Optionen", pill_authors_off: "🏷️ Autoren: AUS", pill_authors_on: "🏷️ Autoren: AN", pill_author_stats: "📊 Beiträge", audio_title: "🎙️ Sprachaufnahme & Transkription", btn_sys_save_close: "Speichern" },
+    "id": { langName: "Bahasa Indonesia", auto_label: "Deteksi otomatis (Auto)", homeTitle: "🧠 MindMap Belajar & Kolaborasi (v2.3)", btnGoogleLogin: "Masuk dengan Google", pill_home: "🏠 Beranda", pill_draw: "✏️ Pena", pill_teach: "🎓 Alat Ajar ▾", pill_teach_open: "🎓 Alat Ajar ▴", pill_senior: "🔍 Teks Besar", pill_settings: "⚙️ Setelan", pill_authors_off: "🏷️ Penulis: OFF", pill_authors_on: "🏷️ Penulis: ON", pill_author_stats: "📊 Kontribusi", audio_title: "🎙️ Rekam Suara & Transkripsi", btn_sys_save_close: "Simpan & Tutup" },
+    "vi": { langName: "Tiếng Việt", auto_label: "Tự động phát hiện (Auto)", homeTitle: "🧠 Sơ Đồ Tư Duy Cộng Tác (v2.3)", btnGoogleLogin: "Đăng nhập bằng Google", pill_home: "🏠 Trang chủ", pill_draw: "✏️ Bút vẽ", pill_teach: "🎓 Công cụ ▾", pill_teach_open: "🎓 Công cụ ▴", pill_senior: "🔍 Chữ lớn", pill_settings: "⚙️ Cài đặt", pill_authors_off: "🏷️ Tác giả: TẮT", pill_authors_on: "🏷️ Tác giả: BẬT", pill_author_stats: "📊 Đóng góp", audio_title: "🎙️ Ghi âm & Chuyển giọng nói thành văn bản", btn_sys_save_close: "Lưu & Đóng" },
+    "it": { langName: "Italiano", auto_label: "Rilevamento auto (Auto)", homeTitle: "🧠 Mappa Mentale Studio & Team (v2.3)", btnGoogleLogin: "Accedi con Google", pill_home: "🏠 Home", pill_draw: "✏️ Penna", pill_teach: "🎓 Strumenti ▾", pill_teach_open: "🎓 Strumenti ▴", pill_senior: "🔍 Testo Grande", pill_settings: "⚙️ Impostazioni", pill_authors_off: "🏷️ Autori: OFF", pill_authors_on: "🏷️ Autori: ON", pill_author_stats: "📊 Contributi", audio_title: "🎙️ Registrazione e Trascrizione Vocale", btn_sys_save_close: "Salva e Chiudi" },
+    "ru": { langName: "Русский", auto_label: "Автоопределение (Auto)", homeTitle: "🧠 Интеллект-карты для команды (v2.3)", btnGoogleLogin: "Войти через Google", pill_home: "🏠 Главная", pill_draw: "✏️ Перо", pill_teach: "🎓 Инструменты ▾", pill_teach_open: "🎓 Инструменты ▴", pill_senior: "🔍 Крупный шрифт", pill_settings: "⚙️ Настройки", pill_authors_off: "🏷️ Авторы: ВЫКЛ", pill_authors_on: "🏷️ Авторы: ВКЛ", pill_author_stats: "📊 Вклад", audio_title: "🎙️ Запись голоса и расшифровка", btn_sys_save_close: "Сохранить" },
+    "th": { langName: "ไทย", auto_label: "ตรวจจับอัตโนมัติ (Auto)", homeTitle: "🧠 แผนผังความคิดออนไลน์ร่วมกัน (v2.3)", btnGoogleLogin: "เข้าสู่ระบบด้วย Google", pill_home: "🏠 หน้าแรก", pill_draw: "✏️ ปากกา", pill_teach: "🎓 เครื่องมือ ▾", pill_teach_open: "🎓 เครื่องมือ ▴", pill_senior: "🔍 ตัวอักษรใหญ่", pill_settings: "⚙️ ตั้งค่า", pill_authors_off: "🏷️ ผู้สร้าง: ปิด", pill_authors_on: "🏷️ ผู้สร้าง: เปิด", pill_author_stats: "📊 สถิติการมีส่วนร่วม", audio_title: "🎙️ บันทึกเสียงและแปลงเป็นข้อความ", btn_sys_save_close: "บันทึกและปิด" }
   };
+
+  const I18N = {};
+  Object.keys(I18N_RAW).forEach(code => {
+    I18N[code] = Object.assign({}, BASE_EN, I18N_RAW[code]);
+  });
 
   function detectSystemLang() {
     const nav = (navigator.language || 'zh-TW').toLowerCase();
     if (nav.startsWith('zh-tw') || nav.startsWith('zh-hk') || nav.startsWith('zh-hant')) return 'zh-TW';
     if (nav.startsWith('zh')) return 'zh-CN';
     const short = nav.split('-')[0];
-    return I18N[short] ? short : 'zh-TW';
+    return I18N[short] ? short : 'en';
   }
   function getActiveLang() { return userLangPref === 'auto' ? detectSystemLang() : (I18N[userLangPref] ? userLangPref : 'zh-TW'); }
-  function t(key) { const l = getActiveLang(); return (I18N[l] && I18N[l][key]) || I18N['zh-TW'][key] || key; }
+  function t(key) { const l = getActiveLang(); return (I18N[l] && I18N[l][key]) || BASE_EN[key] || key; }
 
   function $(id) { return document.getElementById(id); }
 
@@ -2114,9 +2554,102 @@ service cloud.firestore {
   });
 
   function applyLanguage() {
+    document.title = t('docTitle');
     populateLangSelects();
+    const setTxt = (id, key) => { const el = $(id); if (el) el.textContent = t(key); };
+
+    // 首頁大廳
+    setTxt('home_title_h1', 'homeTitle');
+    setTxt('btn_open_firebase_wizard', 'btnWizard');
+    const hSub = document.querySelector('#home_screen .home-sub'); if (hSub) hSub.textContent = t('homeSub');
+    const glBtn = $('btn_google_login');
+    if (glBtn) { const sp = glBtn.querySelectorAll('span')[1]; if (sp) sp.textContent = t('btnGoogleLogin'); }
+    setTxt('link_toggle_email_login', 'linkEmailLogin');
+    const tplT = document.querySelector('.template-bar-title'); if (tplT) tplT.textContent = t('tplBarTitle');
+    ['blank','reading','5w1h','vocab','study'].forEach(k => {
+      const b = document.querySelector(`#template_chips [data-tpl="${k}"]`);
+      if (b) b.textContent = t('tpl_' + k);
+    });
+    const hnT = document.querySelector('#home_btn_new .hb-title'); if (hnT) hnT.textContent = t('homeNewTitle');
+    const hnD = document.querySelector('#home_btn_new .hb-desc'); if (hnD) hnD.textContent = t('homeNewDesc');
+    const hoT = document.querySelector('#home_btn_open_dir .hb-title'); if (hoT) hoT.textContent = t('homeOpenTitle');
+    const hoD = document.querySelector('#home_btn_open_dir .hb-desc'); if (hoD) hoD.textContent = t('homeOpenDesc');
+    setTxt('home_btn_quick_draft', 'homeDraft');
+    setTxt('home_btn_resume', 'homeResume');
+
+    // 上方狀態列
+    if (!currentRoomId && !projectDirHandle) setTxt('pill_home', 'pill_home');
+    setTxt('pill_admin_tools', 'pill_admin_tools');
+    if ($('pill_show_authors')) $('pill_show_authors').textContent = showAuthorTags ? t('pill_authors_on') : t('pill_authors_off');
+    setTxt('pill_author_stats', 'pill_author_stats');
+    if (!drawMode) setTxt('pill_draw', 'pill_draw');
     const isTeachOpen = $('teach_drawer') && $('teach_drawer').classList.contains('open');
     $('pill_teach_toggle').textContent = isTeachOpen ? t('pill_teach_open') : t('pill_teach');
+    if (clozeFilterMode === 'off') setTxt('pill_cloze', 'pill_cloze');
+    setTxt('pill_flashcard', 'pill_flashcard');
+    if (!stepMode) setTxt('pill_step_mode', 'pill_step');
+    setTxt('pill_tts', 'pill_tts');
+    setTxt('pill_tts_settings', 'pill_tts_cfg');
+    if (!spotlightMode) setTxt('pill_spotlight', 'pill_spotlight');
+    setTxt('pill_timer', 'pill_timer');
+    setTxt('pill_lottery', 'pill_lottery');
+    setTxt('pill_scoreboard', 'pill_scoreboard');
+    setTxt('pill_outliner', 'pill_outliner');
+    setTxt('pill_minimap', 'pill_minimap');
+    setTxt('pill_zen', 'pill_zen');
+    if ($('pill_fullscreen')) $('pill_fullscreen').textContent = document.fullscreenElement ? t('pill_fs_exit') : t('pill_fs');
+    setTxt('pill_blank_screen', 'pill_blank');
+    setTxt('pill_sys_settings', 'pill_settings');
+
+    // 頂部選單與設定中心
+    ['btn_new_map','btn_open_json','btn_save_json','btn_undo','btn_redo','btn_open_palette','btn_open_md_import',
+     'btn_export_md','btn_download_html','btn_download_png','btn_download_worksheet','btn_export_anki',
+     'btn_print_handout','btn_copy_ai_prompt','btn_reset_layout','btn_fit_screen','btn_reset_view',
+     'btn_search_open','btn_sys_settings_top','btn_help','btn_sys_reset_all','btn_sys_save_close',
+     'lbl_sys_lang','lbl_sys_draw_exit','lbl_sys_palette','lbl_sys_drag_mode','lbl_sys_sound',
+     'lbl_sys_senior','lbl_sys_ctrl_cloze','btn_sys_open_tts','lbl_sys_ui_toggles','shortcut_hint'].forEach(id => setTxt(id, id));
+
+    const sysH2 = document.querySelector('#sys_settings_modal_overlay h2'); if (sysH2) sysH2.textContent = t('sys_title');
+    ['settings','guide','shortcuts'].forEach(k => {
+      const tb = document.querySelector(`.center-tab-btn[data-ctab="${k}"]`);
+      if (tb) tb.textContent = t('tab_' + k);
+    });
+
+    // 下拉選單選項
+    const shapeSel = $('select_level_shape');
+    if (shapeSel) {
+      ['rounded','square','pill','underline','dashed'].forEach(v => {
+        const opt = shapeSel.querySelector(`option[value="${v}"]`);
+        if (opt) opt.textContent = t('shape_' + v);
+      });
+    }
+    const expSel = $('select_export_scope');
+    if (expSel) {
+      const o1 = expSel.querySelector('option[value="all"]'); if (o1) o1.textContent = t('exp_all');
+      const o2 = expSel.querySelector('option[value="subtree"]'); if (o2) o2.textContent = t('exp_sub');
+    }
+
+    // 右側 FAB 即時提示
+    const fabTips = {
+      btn_add_child: 'fab_add_child', btn_add_sibling: 'fab_add_sibling', btn_delete: 'fab_delete',
+      btn_add_icon: 'fab_icon', btn_add_note: 'fab_note', btn_add_link: 'fab_link',
+      btn_add_attachment: 'fab_attach', btn_add_image: 'fab_image', btn_record_audio: 'fab_audio',
+      btn_reorder: 'fab_reorder', btn_toggle_all: 'fab_toggle_all', btn_presentation: 'fab_presentation'
+    };
+    Object.keys(fabTips).forEach(id => { const el = $(id); if (el) el.dataset.tip = t(fabTips[id]); });
+
+    // 錄音轉文字彈窗標籤
+    setTxt('audio_modal_title', 'audio_title');
+    setTxt('btn_audio_start', 'btn_audio_start');
+    setTxt('btn_audio_stop', 'btn_audio_stop');
+    if (!sttOnlyActive) setTxt('btn_stt_only_toggle', 'btn_stt_only');
+    setTxt('btn_audio_ai_transcribe', 'btn_ai_transcribe');
+    setTxt('btn_audio_ai_to_children', 'btn_ai_children');
+    setTxt('btn_stt_to_note', 'btn_stt_to_note');
+    setTxt('btn_stt_to_topic', 'btn_stt_to_topic');
+    setTxt('btn_stt_split_children', 'btn_stt_split');
+    setTxt('btn_stt_copy', 'btn_stt_copy');
+
     const pal = COLOR_PALETTES[bgTheme] || COLOR_PALETTES.dark;
     if ($('btn_quick_palette')) $('btn_quick_palette').textContent = t('pal_prefix') + pal.name;
     updateModeBadges();
@@ -2168,7 +2701,7 @@ service cloud.firestore {
     document.body.classList.toggle('show-author-tags', showAuthorTags);
     const pill = $('pill_show_authors');
     if (pill) {
-      pill.textContent = showAuthorTags ? '🏷️ 作者：開' : '🏷️ 作者：關';
+      pill.textContent = showAuthorTags ? t('pill_authors_on') : t('pill_authors_off');
       pill.classList.toggle('teach-active', showAuthorTags);
     }
     try { localStorage.setItem(STORAGE_KEY_SHOW_AUTHORS, showAuthorTags ? 'on' : 'off'); } catch (_) {}
@@ -2371,6 +2904,7 @@ service cloud.firestore {
         audio: d.audio || '',
         audioMediaId: d.audioMediaId || '',
         audioFileName: d.audioFileName || '',
+        audioTranscript: d.audioTranscript || '',
         mastery: d.mastery || '',
         taskEnabled: !!d.taskEnabled,
         taskDone: !!d.taskDone,
@@ -2599,9 +3133,39 @@ service cloud.firestore {
     el.textContent = text || (state === 'saving' ? '☁️ 同步中...' : (state === 'error' ? '⚠️ 同步異常' : '☁️ 已即時同步'));
   }
 
-  function initFirebaseIfConfigured() {
+  function loadExternalScript(url) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = url;
+      s.async = false;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('無法載入 ' + url));
+      document.head.appendChild(s);
+    });
+  }
+
+  function ensureFirebaseSdkLoaded() {
+    if (typeof window.firebase !== 'undefined' && firebase.auth && firebase.firestore) {
+      return Promise.resolve(true);
+    }
+    if (firebaseSdkPromise) return firebaseSdkPromise;
+    const base = 'https://www.gstatic.com/firebasejs/10.13.2/';
+    firebaseSdkPromise = loadExternalScript(base + 'firebase-app-compat.js')
+      .then(() => loadExternalScript(base + 'firebase-auth-compat.js'))
+      .then(() => loadExternalScript(base + 'firebase-firestore-compat.js'))
+      .then(() => true)
+      .catch(err => {
+        console.warn('Firebase SDK offline or unavailable:', err);
+        firebaseSdkPromise = null;
+        return false;
+      });
+    return firebaseSdkPromise;
+  }
+
+  async function initFirebaseIfConfigured() {
     if (location.protocol === 'file:') {
       $('cloud_file_protocol_warn').style.display = 'block';
+      return false;
     }
     const cfg = getActiveFirebaseConfig();
     if (!cfg) {
@@ -2609,7 +3173,8 @@ service cloud.firestore {
       return false;
     }
     $('cloud_not_configured_banner').style.display = 'none';
-    if (typeof window.firebase === 'undefined') {
+    const loaded = await ensureFirebaseSdkLoaded();
+    if (!loaded || typeof window.firebase === 'undefined') {
       showNotification('目前無網路，已自動切換為純離線模式', 'error');
       return false;
     }
@@ -2828,6 +3393,7 @@ service cloud.firestore {
     currentRoomId = roomId;
     projectDirHandle = null;
     workDirHandle = null;
+    updateLocalSavePill();
     updateCloudStatusPill('saving', '☁️ 載入房間中...');
     hideHomeScreen();
 
@@ -2873,7 +3439,7 @@ service cloud.firestore {
         renderAll();
         if (isFirstSnapshot) {
           historyStack = []; historyIndex = -1;
-          fitToScreen();
+          applyDefaultView();
           pushHistory(false);
           isFirstSnapshot = false;
         }
@@ -3714,6 +4280,78 @@ service cloud.firestore {
     applyTransform();
   }
 
+
+  function applyDefaultView() {
+    if (defaultZoomPref === 'fit') {
+      fitToScreen();
+    } else {
+      const vp = $('mindmap_viewport');
+      const targetScale = parseFloat(defaultZoomPref) || 1;
+      scale = Math.min(2.5, Math.max(0.25, targetScale));
+      panX = vp.clientWidth / 2;
+      panY = vp.clientHeight / 2;
+      applyTransform();
+    }
+  }
+
+  function updateLocalSavePill(state, text) {
+    const el = $('pill_local_save_status');
+    if (!el) return;
+    if (!projectDirHandle || currentRoomId) { el.style.display = 'none'; return; }
+    el.style.display = 'inline-block';
+    el.className = 'status-pill ' + (state === 'saving' ? 'cloud-saving' : 'local-saved');
+    el.textContent = text || (state === 'saving' ? '💾 自動存檔中...' : '💾 資料夾已自動存檔');
+  }
+
+  function scheduleLocalFolderAutoSave() {
+    if (!projectDirHandle || currentRoomId || !folderAutoSaveEnabled) return;
+    updateLocalSavePill('saving', '💾 自動存檔中...');
+    clearTimeout(localAutoSaveTimer);
+    localAutoSaveTimer = setTimeout(async () => {
+      if (!projectDirHandle || currentRoomId) return;
+      await saveJSON(true);
+      updateLocalSavePill('saved', '💾 資料夾已自動存檔');
+    }, 2000);
+  }
+
+  function toggleFullscreenMode() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => showNotification('瀏覽器不允許全螢幕，可改按 F11', 'error'));
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  function updateFullscreenPill() {
+    const btn = $('pill_fullscreen');
+    if (!btn) return;
+    const isFs = !!document.fullscreenElement;
+    btn.textContent = isFs ? t('pill_fs_exit') : t('pill_fs');
+    btn.classList.toggle('teach-active', isFs);
+  }
+
+  function toggleBlankScreen(force) {
+    const ov = $('blank_screen_overlay');
+    const isOpen = ov.style.display === 'flex';
+    const want = typeof force === 'boolean' ? force : !isOpen;
+    if (want) {
+      $('blank_screen_msg').textContent = blankScreenMsg;
+      const updateClk = () => {
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        $('blank_screen_clock').textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      };
+      updateClk();
+      clearInterval(blankClockTimer);
+      blankClockTimer = setInterval(updateClk, 1000);
+      ov.style.display = 'flex';
+    } else {
+      ov.style.display = 'none';
+      clearInterval(blankClockTimer);
+      blankClockTimer = null;
+    }
+  }
+
   function centerOnNode(node) {
     if (!node || !node._rect) return;
     const vp = $('mindmap_viewport');
@@ -3809,6 +4447,8 @@ service cloud.firestore {
     updateHistoryButtons();
     if (markDirty && currentRoomId && !isApplyingRemote) {
       scheduleCloudSync();
+    } else if (markDirty && projectDirHandle && !currentRoomId) {
+      scheduleLocalFolderAutoSave();
     }
   }
 
@@ -4282,7 +4922,7 @@ service cloud.firestore {
   function runSearch() {
     const q = $('search_input').value.trim().toLowerCase();
     searchHits = []; searchCursor = -1;
-    if (q) nodeMap.forEach(n => { if ((n.data.rawTopic || '').toLowerCase().includes(q) || (n.data.note || '').toLowerCase().includes(q)) searchHits.push(n.id); });
+    if (q) nodeMap.forEach(n => { if ((n.data.rawTopic || '').toLowerCase().includes(q) || (n.data.note || '').toLowerCase().includes(q) || (n.data.audioTranscript || '').toLowerCase().includes(q)) searchHits.push(n.id); });
     renderAll();
     if (searchHits.length > 0) jumpSearch(0); else $('search_count').textContent = '0/0';
   }
@@ -4330,8 +4970,9 @@ service cloud.firestore {
     rootData = normalizeNode(p.data || p);
     await hydrateAudiosFromProjectDir(rootData);
     selectedId = rootData.id; historyStack = []; historyIndex = -1;
-    hideHomeScreen(); renderAll(); fitToScreen(); pushHistory(false); isDirty = false;
+    hideHomeScreen(); renderAll(); applyDefaultView(); pushHistory(false); isDirty = false;
     $('pill_home').textContent = '🏠 ' + dirHandle.name;
+    updateLocalSavePill('saved', '💾 資料夾已連線');
     showNotification('已開啟本機專案：' + dirHandle.name);
   }
 
@@ -4348,6 +4989,7 @@ service cloud.firestore {
       historyStack = []; historyIndex = -1; hideHomeScreen(); renderAll(); resetView(); pushHistory(false);
       await saveJSON(true);
       $('pill_home').textContent = '🏠 ' + cleanName;
+      updateLocalSavePill('saved', '💾 資料夾已自動存檔');
       showNotification(`已建立本機專案資料夾「${cleanName}」`);
     } catch (err) { showNotification('建立失敗：' + err.message, 'error'); }
   }
@@ -4564,11 +5206,257 @@ service cloud.firestore {
     } catch (_) {}
   }
 
+  function getSelectedSttLang() {
+    const val = ($('select_stt_lang') && $('select_stt_lang').value) || localStorage.getItem(STORAGE_KEY_STT_LANG) || 'auto';
+    if (val === 'auto') {
+      const uiLang = getActiveLang();
+      return LANG_TO_BCP47[uiLang] || 'zh-TW';
+    }
+    return val;
+  }
+
+  function setSttStatus(text, isListening = false) {
+    const el = $('audio_stt_status');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('listening', !!isListening);
+  }
+
+  function persistCurrentTranscript(shouldSync = true) {
+    const n = nodeMap.get(activeModalNodeId);
+    if (!n) return;
+    const txt = ($('audio_transcript_input')?.value || '').trim();
+    if ((n.data.audioTranscript || '') !== txt) {
+      n.data.audioTranscript = txt;
+      if (txt) stampNodeAuthor(n, false);
+      if (shouldSync) pushHistory();
+    }
+  }
+
+  function startSpeechRecognition() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setSttStatus('此瀏覽器不支援即時辨識（可改用下方 AI 事後轉錄）', false);
+      return false;
+    }
+    stopSpeechRecognition(true);
+    speechRecWanted = true;
+    sttFinalBase = ($('audio_transcript_input').value || '').trim();
+    $('audio_stt_interim').textContent = '';
+
+    const rec = new SR();
+    rec.lang = getSelectedSttLang();
+    rec.continuous = true;
+    rec.interimResults = true;
+
+    rec.onstart = () => {
+      setSttStatus(`🎙️ 辨識中 (${rec.lang})...`, true);
+    };
+    rec.onresult = (event) => {
+      let newlyFinal = '';
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const chunk = event.results[i][0].transcript;
+        if (event.results[i].isFinal) newlyFinal += chunk;
+        else interim += chunk;
+      }
+      if (newlyFinal.trim()) {
+        const sep = sttFinalBase && !/[。！？，,.!?\n\s]$/.test(sttFinalBase)
+          ? (/^zh|ja|ko/i.test(rec.lang) ? '，' : ' ')
+          : '';
+        sttFinalBase = (sttFinalBase + sep + newlyFinal.trim()).trim();
+        $('audio_transcript_input').value = sttFinalBase;
+        persistCurrentTranscript(false);
+      }
+      $('audio_stt_interim').textContent = interim ? ('… ' + interim) : '';
+    };
+    rec.onerror = (event) => {
+      const err = event && event.error;
+      if (err === 'no-speech' || err === 'aborted') return;
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        speechRecWanted = false;
+        setSttStatus('⚠️ 語音辨識未授權或無連線', false);
+      } else if (err === 'network') {
+        speechRecWanted = false;
+        setSttStatus('⚠️ 免費辨識需連線（離線請先錄音，連線後再用 AI 事後轉錄）', false);
+      } else {
+        setSttStatus('辨識暫停：' + err, false);
+      }
+    };
+    rec.onend = () => {
+      $('audio_stt_interim').textContent = '';
+      if (speechRecWanted) {
+        // 連續錄音停頓時自動重啟辨識，避免講一半中斷
+        setTimeout(() => {
+          if (!speechRecWanted) return;
+          try { rec.start(); } catch (_) {}
+        }, 180);
+      } else {
+        setSttStatus('已完成辨識', false);
+        persistCurrentTranscript(true);
+      }
+    };
+    speechRec = rec;
+    try {
+      rec.start();
+      return true;
+    } catch (_) {
+      speechRecWanted = false;
+      setSttStatus('無法啟動語音辨識', false);
+      return false;
+    }
+  }
+
+  function stopSpeechRecognition(silent = false) {
+    speechRecWanted = false;
+    sttOnlyActive = false;
+    if ($('btn_stt_only_toggle')) {
+      $('btn_stt_only_toggle').textContent = t('btn_stt_only');
+      $('btn_stt_only_toggle').classList.remove('btn-danger');
+    }
+    if (speechRec) {
+      const r = speechRec;
+      speechRec = null;
+      try { r.stop(); } catch (_) {}
+    }
+    if ($('audio_stt_interim')) $('audio_stt_interim').textContent = '';
+    if (!silent) {
+      setSttStatus('已停止辨識', false);
+      persistCurrentTranscript(true);
+    }
+  }
+
+  function toggleDictationOnly() {
+    if (sttOnlyActive) {
+      stopSpeechRecognition(false);
+      showNotification('已停止純語音打字');
+      return;
+    }
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      showNotification('目前正在錄音中，請先按「停止錄音」', 'error');
+      return;
+    }
+    const ok = startSpeechRecognition();
+    if (ok) {
+      sttOnlyActive = true;
+      $('btn_stt_only_toggle').textContent = '⏹ 停止語音打字';
+      $('btn_stt_only_toggle').classList.add('btn-danger');
+    } else {
+      showNotification('此瀏覽器不支援內建語音辨識，建議使用 Chrome 或 Edge', 'error');
+    }
+  }
+
+  async function callGeminiOnSavedAudio(mode = 'transcript') {
+    const n = nodeMap.get(activeModalNodeId);
+    if (!n || !n.data.audio) {
+      showNotification('目前節點尚未有錄音檔', 'error');
+      return;
+    }
+    const apiKey = (localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || $('gemini_api_key_input').value || '').trim();
+    if (!apiKey) {
+      $('audio_ai_settings_box').open = true;
+      $('gemini_api_key_input').focus();
+      showNotification('請先展開下方「設定 Gemini API Key」貼上您的金鑰（僅存您本機瀏覽器）', 'error');
+      return;
+    }
+    const model = ($('select_gemini_model')?.value) || localStorage.getItem(STORAGE_KEY_GEMINI_MODEL) || 'gemini-2.5-flash';
+    const targetLang = getSelectedSttLang();
+    const btnT = $('btn_audio_ai_transcribe'), btnC = $('btn_audio_ai_to_children');
+    btnT.disabled = true; btnC.disabled = true;
+    setSttStatus('✨ AI 正在轉錄音檔中，請稍候...', true);
+    try {
+      // 取得 Base64 與 MIME Type（同時支援 data: URL 與本機 blob: URL）
+      let dataUrl = n.data.audio;
+      if (!dataUrl.startsWith('data:')) {
+        const blob = await (await fetch(dataUrl)).blob();
+        dataUrl = await new Promise((res, rej) => {
+          const r = new FileReader(); r.onloadend = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob);
+        });
+      }
+      const commaIdx = dataUrl.indexOf(',');
+      const header = dataUrl.slice(0, commaIdx);
+      const base64Data = dataUrl.slice(commaIdx + 1);
+      const mimeMatch = header.match(/data:([^;]+)/);
+      const mimeType = (mimeMatch ? mimeMatch[1] : 'audio/webm').split(';')[0];
+
+      const langHint = targetLang.startsWith('zh-TW') ? '繁體中文（台灣用語）' :
+                       targetLang.startsWith('zh-CN') ? '简体中文' : targetLang;
+      const promptText = mode === 'children'
+        ? `請仔細聆聽這段語音，使用「${langHint}」整理出 2 到 6 個簡潔的心智圖重點子節點文字。每行輸出一個重點，不要加編號、項目符號（不要 - 或 *）或任何開場白。`
+        : `請仔細聆聽這段語音，使用「${langHint}」忠實轉錄為流暢且附正確標點符號的逐字稿。只輸出逐字稿本文，不要加任何額外說明或標題。`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: promptText },
+              { inline_data: { mime_type: mimeType, data: base64Data } }
+            ]
+          }]
+        })
+      });
+      const json = await resp.json();
+      if (!resp.ok) {
+        const msg = json?.error?.message || ('HTTP ' + resp.status);
+        throw new Error(msg);
+      }
+      const outText = (json?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+      if (!outText) throw new Error('AI 未回傳文字內容，請確認音檔內有清晰語音');
+
+      if (mode === 'children') {
+        const lines = outText.split(/\r?\n/).map(l => l.replace(/^[-*•\d.\s、）)]+/, '').trim()).filter(Boolean);
+        if (!lines.length) throw new Error('無法解析出重點子節點');
+        lines.forEach(line => {
+          const dir = n.depth === 0 ? chooseBalancedDirectionForRoot() : n.direction;
+          const child = normalizeNode({
+            id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            topic: line,
+            direction: dir
+          }, n, n.depth + 1);
+          stampNodeAuthor(child, true);
+          n.children.push(child);
+        });
+        n.expanded = true;
+        $('audio_transcript_input').value = outText;
+        n.data.audioTranscript = outText;
+        stampNodeAuthor(n, false);
+        renderAll(); pushHistory();
+        setSttStatus(`✅ AI 已長出 ${lines.length} 個重點子節點！`, false);
+        showNotification(`🌿 AI 已從錄音建立 ${lines.length} 個子節點！`);
+      } else {
+        $('audio_transcript_input').value = outText;
+        n.data.audioTranscript = outText;
+        stampNodeAuthor(n, false);
+        pushHistory();
+        setSttStatus('✅ AI 轉錄完成', false);
+        showNotification('✨ AI 事後轉錄完成！可按下方「存入節點註解」');
+      }
+    } catch (err) {
+      console.error('AI transcribe error:', err);
+      setSttStatus('⚠️ AI 轉錄失敗', false);
+      showNotification('AI 轉錄失敗：' + (err.message || err), 'error');
+    } finally {
+      btnT.disabled = false; btnC.disabled = false;
+    }
+  }
+
   function openAudioModal(nid) {
     const n = nodeMap.get(nid); if (!n) return;
     activeModalNodeId = nid; lastRecordedBlob = null;
     $('audio_target_label').textContent = '節點：' + n.data.rawTopic;
     $('audio_timer').textContent = '00:00'; $('audio_size_info').textContent = '';
+    $('audio_stt_interim').textContent = '';
+    $('audio_transcript_input').value = n.data.audioTranscript || '';
+    const savedSttLang = localStorage.getItem(STORAGE_KEY_STT_LANG) || 'auto';
+    if ($('select_stt_lang')) $('select_stt_lang').value = savedSttLang;
+    const savedKey = localStorage.getItem(STORAGE_KEY_GEMINI_KEY) || '';
+    if ($('gemini_api_key_input')) $('gemini_api_key_input').value = savedKey;
+    const savedModel = localStorage.getItem(STORAGE_KEY_GEMINI_MODEL) || 'gemini-2.5-flash';
+    if ($('select_gemini_model')) $('select_gemini_model').value = savedModel;
+    setSttStatus(n.data.audioTranscript ? '已載入逐字稿' : '待命', false);
     if (n.data.audio) { $('audio_player').src = n.data.audio; $('audio_player_box').style.display = 'block'; }
     else $('audio_player_box').style.display = 'none';
     openModal('audio_modal_overlay');
@@ -4576,6 +5464,7 @@ service cloud.firestore {
 
   async function startRecording() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showNotification('此瀏覽器不支援錄音', 'error'); return; }
+    if (sttOnlyActive) stopSpeechRecognition(true);
     try {
       $('btn_audio_start').disabled = true; $('audio_timer').textContent = '準備中...';
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
@@ -4597,7 +5486,8 @@ service cloud.firestore {
           if (n) {
             n.data.audio = reader.result;
             n.data.audioMediaId = '';
-            stampNodeAuthor(n, false); // 標記需重新上傳雲端
+            n.data.audioTranscript = ($('audio_transcript_input').value || '').trim();
+            stampNodeAuthor(n, false);
             $('audio_player').src = reader.result;
             $('audio_player_box').style.display = 'block';
             if (workDirHandle) autoSaveAudioToWorkDir(n, blob).then(() => { renderAll(); pushHistory(); });
@@ -4607,6 +5497,9 @@ service cloud.firestore {
         reader.readAsDataURL(blob);
       };
       mediaRecorder.start();
+      if ($('audio_stt_live_chk') && $('audio_stt_live_chk').checked) {
+        startSpeechRecognition();
+      }
       recSeconds = 0; $('audio_timer').textContent = '00:00'; $('btn_audio_stop').disabled = false; $('btn_record_audio').classList.add('recording');
       recTimerInterval = setInterval(() => {
         recSeconds++;
@@ -4617,6 +5510,7 @@ service cloud.firestore {
 
   function stopRecording() {
     if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    stopSpeechRecognition(false);
     clearInterval(recTimerInterval);
     $('btn_audio_start').disabled = false; $('btn_audio_stop').disabled = true; $('btn_record_audio').classList.remove('recording');
   }
@@ -4952,7 +5846,8 @@ service cloud.firestore {
         return;
       }
       if (!fbAuth) {
-        if (!initFirebaseIfConfigured()) { openFirebaseWizard(); return; }
+        const ok = await initFirebaseIfConfigured();
+        if (!ok || !fbAuth) { openFirebaseWizard(); return; }
       }
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
@@ -4970,7 +5865,10 @@ service cloud.firestore {
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     };
     $('btn_email_login').onclick = async () => {
-      if (!fbAuth && !initFirebaseIfConfigured()) { openFirebaseWizard(); return; }
+      if (!fbAuth) {
+        const ok = await initFirebaseIfConfigured();
+        if (!ok || !fbAuth) { openFirebaseWizard(); return; }
+      }
       const em = $('login_email_input').value.trim(), pw = $('login_pass_input').value;
       if (!em || !pw) { showNotification('請輸入信箱與密碼', 'error'); return; }
       try { await fbAuth.signInWithEmailAndPassword(em, pw); }
@@ -5008,11 +5906,11 @@ service cloud.firestore {
     });
 
     // 介面設定與護眼大字
-    const DEFAULT_UI_PREFS = { drag: true, exportScope: true, relation: true, draw: true, teach: true, sound: true, senior: true, zen: true, shortcutHint: true };
+    const DEFAULT_UI_PREFS = { drag: true, exportScope: true, relation: true, draw: true, teach: true, sound: true, senior: true, zen: true, fullscreen: true, blankScreen: true, shortcutHint: true };
     let uiPrefs = Object.assign({}, DEFAULT_UI_PREFS);
     try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY_UI) || 'null'); if (s) uiPrefs = Object.assign(uiPrefs, s); } catch (_) {}
     function applyUiPrefs() {
-      const map = { drag: $('pill_drag_mode'), exportScope: $('pill_export_scope'), relation: $('pill_relation'), draw: $('pill_draw'), teach: $('pill_teach_toggle'), sound: $('pill_sound'), senior: $('pill_senior'), zen: $('pill_zen'), shortcutHint: $('shortcut_hint') };
+      const map = { drag: $('pill_drag_mode'), exportScope: $('pill_export_scope'), relation: $('pill_relation'), draw: $('pill_draw'), teach: $('pill_teach_toggle'), sound: $('pill_sound'), senior: $('pill_senior'), zen: $('pill_zen'), fullscreen: $('pill_fullscreen'), blankScreen: $('pill_blank_screen'), shortcutHint: $('shortcut_hint') };
       Object.keys(map).forEach(k => { if (map[k]) map[k].style.display = uiPrefs[k] ? '' : 'none'; });
       if (!uiPrefs.teach && $('teach_drawer')) $('teach_drawer').classList.remove('open');
     }
@@ -5050,7 +5948,8 @@ service cloud.firestore {
       <tr><td><kbd>Ctrl+V</kbd></td><td>直接貼上剪貼簿圖片至選取節點</td></tr>
       <tr><td><kbd>Ctrl+左鍵</kbd> / <kbd>Ctrl+右鍵拖曳</kbd></td><td>快速標記考題挖空 ／ 拉出跨分支關聯線</td></tr>
       <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> / <kbd>Ctrl+F</kbd></td><td>復原 ／ 重做 ／ 搜尋定位</td></tr>
-      <tr><td><kbd>F9</kbd> / <kbd>Home</kbd></td><td>純淨投影模式 ／ 重設視角置中</td></tr></tbody></table>`;
+      <tr><td><kbd>F8</kbd> / <kbd>F9</kbd> / <kbd>F11</kbd></td><td>一鍵遮屏休息 ／ 純淨投影模式 ／ 瀏覽器全螢幕</td></tr>
+      <tr><td><kbd>Home</kbd> / <kbd>Ctrl+0</kbd></td><td>重設視角置中（100%）</td></tr></tbody></table>`;
 
     function switchCenterTab(tabName) {
       document.querySelectorAll('.center-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.ctab === tabName));
@@ -5070,6 +5969,9 @@ service cloud.firestore {
       $('sys_sound_checkbox').checked = soundEnabled;
       $('sys_senior_checkbox').checked = seniorMode;
       $('sys_ctrl_cloze_checkbox').checked = ctrlClozeEnabled;
+      $('sys_skip_lobby_checkbox').checked = skipLobbyLocal;
+      $('sys_folder_autosave_checkbox').checked = folderAutoSaveEnabled;
+      $('sys_default_zoom_select').value = defaultZoomPref;
       populateLangSelects();
       document.querySelectorAll('[data-ui-key]').forEach(cb => { cb.checked = uiPrefs[cb.dataset.uiKey] !== false; });
       switchCenterTab(defaultTab);
@@ -5087,6 +5989,9 @@ service cloud.firestore {
       soundEnabled = $('sys_sound_checkbox').checked; localStorage.setItem(STORAGE_KEY_SOUND, soundEnabled ? 'on' : 'off');
       applySeniorMode($('sys_senior_checkbox').checked, false);
       ctrlClozeEnabled = $('sys_ctrl_cloze_checkbox').checked; localStorage.setItem(STORAGE_KEY_CTRL_CLOZE, ctrlClozeEnabled ? 'on' : 'off');
+      skipLobbyLocal = $('sys_skip_lobby_checkbox').checked; localStorage.setItem(STORAGE_KEY_SKIP_LOBBY, skipLobbyLocal ? 'on' : 'off');
+      folderAutoSaveEnabled = $('sys_folder_autosave_checkbox').checked; localStorage.setItem(STORAGE_KEY_FOLDER_AUTOSAVE, folderAutoSaveEnabled ? 'on' : 'off');
+      defaultZoomPref = $('sys_default_zoom_select').value; localStorage.setItem(STORAGE_KEY_DEFAULT_ZOOM, defaultZoomPref);
       document.querySelectorAll('[data-ui-key]').forEach(cb => { uiPrefs[cb.dataset.uiKey] = cb.checked; });
       localStorage.setItem(STORAGE_KEY_UI, JSON.stringify(uiPrefs));
       applyUiPrefs(); updateModeBadges(); closeModal('sys_settings_modal_overlay');
@@ -5094,7 +5999,8 @@ service cloud.firestore {
     };
     $('btn_sys_reset_all').onclick = () => {
       if (!confirm('確定恢復全部出廠預設設定嗎？')) return;
-      [STORAGE_KEY_DRAW_EXIT, STORAGE_KEY_TTS, STORAGE_KEY_BG, STORAGE_KEY_DRAG, STORAGE_KEY_SOUND, STORAGE_KEY_UI, STORAGE_KEY_SENIOR, STORAGE_KEY_CTRL_CLOZE, STORAGE_KEY_LANG].forEach(k => localStorage.removeItem(k));
+      [STORAGE_KEY_DRAW_EXIT, STORAGE_KEY_TTS, STORAGE_KEY_BG, STORAGE_KEY_DRAG, STORAGE_KEY_SOUND, STORAGE_KEY_UI, STORAGE_KEY_SENIOR, STORAGE_KEY_CTRL_CLOZE, STORAGE_KEY_LANG, STORAGE_KEY_SKIP_LOBBY, STORAGE_KEY_FOLDER_AUTOSAVE, STORAGE_KEY_DEFAULT_ZOOM, STORAGE_KEY_BLANK_MSG].forEach(k => localStorage.removeItem(k));
+      skipLobbyLocal = false; folderAutoSaveEnabled = true; defaultZoomPref = 'fit'; blankScreenMsg = '⏸️ 畫面暫時遮蔽・討論思考中';
       ctrlClozeEnabled = true; userLangPref = 'auto'; drawExitPref = 'ask'; dragMode = 'free'; soundEnabled = true;
       ttsConfig = { gender: 'female', voiceURI: '', rate: 1.0 }; uiPrefs = Object.assign({}, DEFAULT_UI_PREFS);
       applySeniorMode(false, false); applyUiPrefs(); setBgTheme('dark', true); applyLanguage(); updateDrawExitPrefBtn();
@@ -5166,6 +6072,19 @@ service cloud.firestore {
     }
     $('pill_zen').onclick = () => toggleZenMode(true);
     $('btn_exit_zen').onclick = () => toggleZenMode(false);
+    $('pill_fullscreen').onclick = () => { playTone('click'); toggleFullscreenMode(); };
+    document.addEventListener('fullscreenchange', updateFullscreenPill);
+    $('pill_blank_screen').onclick = () => { playTone('toggle'); toggleBlankScreen(true); };
+    $('blank_screen_overlay').onclick = (e) => { if (e.target.id === 'blank_screen_msg') return; toggleBlankScreen(false); };
+    $('blank_screen_msg').onclick = (e) => {
+      e.stopPropagation();
+      const next = prompt('自訂遮屏休息提示文字：', blankScreenMsg);
+      if (next !== null && next.trim()) {
+        blankScreenMsg = next.trim();
+        localStorage.setItem(STORAGE_KEY_BLANK_MSG, blankScreenMsg);
+        $('blank_screen_msg').textContent = blankScreenMsg;
+      }
+    };
     $('pill_minimap').onclick = () => { const b = $('minimap_box'), s = b.style.display !== 'block'; b.style.display = s ? 'block' : 'none'; $('pill_minimap').classList.toggle('teach-active', s); if (s) renderMinimap(); };
     $('minimap_canvas').addEventListener('mousedown', (e) => {
       if (!minimapMeta) return;
@@ -5185,6 +6104,7 @@ service cloud.firestore {
       projectDirHandle = null; workDirHandle = null; projectJsonName = '';
       rootData = createDefaultTree(); relations = []; selectedId = 'root';
       hideHomeScreen(); renderAll(); resetView(); pushHistory(false);
+      updateLocalSavePill();
       $('pill_home').textContent = '🏠 大廳（離線草稿）';
     };
     $('home_btn_resume').onclick = async () => {
@@ -5382,7 +6302,76 @@ service cloud.firestore {
     $('btn_audio_stop').onclick = stopRecording;
     $('btn_audio_save_folder').onclick = saveAudioToFolder;
     $('btn_audio_clear').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.audio = ''; n.data.audioMediaId = ''; $('audio_player_box').style.display = 'none'; renderAll(); pushHistory(); } };
-    $('btn_close_audio').onclick = () => { stopRecording(); closeModal('audio_modal_overlay'); };
+    $('btn_close_audio').onclick = () => { stopRecording(); persistCurrentTranscript(true); closeModal('audio_modal_overlay'); };
+    $('btn_stt_only_toggle').onclick = toggleDictationOnly;
+    $('select_stt_lang').onchange = (e) => { try { localStorage.setItem(STORAGE_KEY_STT_LANG, e.target.value); } catch (_) {} };
+    $('audio_transcript_input').addEventListener('blur', () => persistCurrentTranscript(true));
+    $('btn_audio_ai_transcribe').onclick = () => callGeminiOnSavedAudio('transcript');
+    $('btn_audio_ai_to_children').onclick = () => callGeminiOnSavedAudio('children');
+    $('btn_save_gemini_key').onclick = () => {
+      const k = $('gemini_api_key_input').value.trim();
+      const m = $('select_gemini_model').value;
+      try { localStorage.setItem(STORAGE_KEY_GEMINI_KEY, k); localStorage.setItem(STORAGE_KEY_GEMINI_MODEL, m); } catch (_) {}
+      showNotification(k ? '🔒 已儲存 Gemini API Key（僅存您本機瀏覽器，不會外洩）' : '已清空 API Key');
+    };
+    $('btn_clear_gemini_key').onclick = () => {
+      $('gemini_api_key_input').value = '';
+      try { localStorage.removeItem(STORAGE_KEY_GEMINI_KEY); } catch (_) {}
+      showNotification('已清除本機 Gemini API Key');
+    };
+    $('btn_stt_to_note').onclick = () => {
+      const n = nodeMap.get(activeModalNodeId);
+      const txt = ($('audio_transcript_input').value || '').trim();
+      if (!n || !txt) { showNotification('尚無逐字稿文字可存入', 'error'); return; }
+      n.data.audioTranscript = txt;
+      n.data.note = n.data.note && n.data.note.trim() ? (n.data.note.trim() + '\n\n🎙️ 語音逐字稿：\n' + txt) : txt;
+      stampNodeAuthor(n, false);
+      renderAll(); pushHistory();
+      showNotification('📝 已將語音文字存入節點註解！');
+    };
+    $('btn_stt_to_topic').onclick = () => {
+      const n = nodeMap.get(activeModalNodeId);
+      const txt = ($('audio_transcript_input').value || '').trim();
+      if (!n || !txt) { showNotification('尚無逐字稿文字可套用', 'error'); return; }
+      n.data.audioTranscript = txt;
+      n.data.rawTopic = txt.split(/\r?\n/)[0].slice(0, 80);
+      stampNodeAuthor(n, false);
+      $('audio_target_label').textContent = '節點：' + n.data.rawTopic;
+      renameNodeAudioIfBound(n).then(() => { renderAll(); pushHistory(); });
+      showNotification('🏷️ 已將語音文字套用為節點標題！');
+    };
+    $('btn_stt_split_children').onclick = () => {
+      const n = nodeMap.get(activeModalNodeId);
+      const txt = ($('audio_transcript_input').value || '').trim();
+      if (!n || !txt) { showNotification('尚無逐字稿文字可拆分', 'error'); return; }
+      const parts = txt.split(/[\r\n。！？.!?；;]+/).map(s => s.trim()).filter(Boolean);
+      if (!parts.length) { showNotification('無法拆分出有效句子', 'error'); return; }
+      parts.forEach(line => {
+        const dir = n.depth === 0 ? chooseBalancedDirectionForRoot() : n.direction;
+        const child = normalizeNode({
+          id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          topic: line,
+          direction: dir
+        }, n, n.depth + 1);
+        stampNodeAuthor(child, true);
+        n.children.push(child);
+      });
+      n.expanded = true;
+      n.data.audioTranscript = txt;
+      stampNodeAuthor(n, false);
+      renderAll(); pushHistory();
+      showNotification(`🌿 已將逐字稿拆成 ${parts.length} 個子節點！`);
+    };
+    $('btn_stt_copy').onclick = () => {
+      const txt = ($('audio_transcript_input').value || '').trim();
+      if (!txt) { showNotification('沒有可複製的文字', 'error'); return; }
+      navigator.clipboard?.writeText(txt).then(() => showNotification('📋 已複製逐字稿！')).catch(() => prompt('請手動複製：', txt));
+    };
+    $('btn_stt_clear').onclick = () => {
+      $('audio_transcript_input').value = '';
+      persistCurrentTranscript(true);
+      setSttStatus('已清除文字', false);
+    };
 
     // 圖標、註解、連結、附件、圖片、MD 匯入、簡報
     $('btn_add_icon').onclick = () => { activeModalNodeId = selectedId; $('custom_icon_input').value = (nodeMap.get(selectedId)?.data.icon) || ''; openModal('icon_modal_overlay'); };
@@ -5485,6 +6474,11 @@ service cloud.firestore {
         else if (e.key === 'Escape') { e.preventDefault(); toggleDrawMode(false); }
         return;
       }
+      if (e.key === 'F8') { e.preventDefault(); toggleBlankScreen(); return; }
+      if ($('blank_screen_overlay').style.display === 'flex') {
+        if (e.key === 'Escape') { e.preventDefault(); toggleBlankScreen(false); }
+        return;
+      }
       if (e.key === 'F9') { e.preventDefault(); toggleZenMode(); return; }
       if (e.key === 'Escape') {
         if (document.body.classList.contains('zen-mode')) { toggleZenMode(false); return; }
@@ -5541,7 +6535,26 @@ service cloud.firestore {
     pushHistory(false);
     isDirty = false;
     initFirebaseIfConfigured();
-    showHomeScreen();
+    if (location.protocol === 'file:' && skipLobbyLocal) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_AUTOSAVE) || 'null');
+        if (saved && saved.data) {
+          if (saved.meta?.bgTheme) setBgTheme(saved.meta.bgTheme, false);
+          if (saved.meta?.levelShapes) levelShapes = Object.assign({}, saved.meta.levelShapes);
+          relations = Array.isArray(saved.meta?.relations) ? saved.meta.relations : [];
+          rootData = normalizeNode(saved.data);
+          selectedId = rootData.id;
+        }
+      } catch (_) {}
+      hideHomeScreen();
+      renderAll();
+      applyDefaultView();
+      pushHistory(false);
+      isDirty = false;
+      $('pill_home').textContent = '🏠 大廳（本機直進）';
+    } else {
+      showHomeScreen();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
