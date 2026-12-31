@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>心智圖教學記憶工具（線上多人協作版 v2.0）</title>
+  <title>心智圖教學記憶工具（線上協作＋作者追蹤版 v2.1）</title>
   <!-- Firebase Compat SDK（離線開啟時會自動降級為純單機模式，不影響使用） -->
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
@@ -808,6 +808,105 @@
     .presentation-media img { max-width: 60vw; max-height: 32vh; border-radius: 10px; background: #fff; padding: 4px; }
     .presentation-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
     .presentation-links a { color: #ffd54f; font-size: 17px; }
+
+    /* v2.1 學生作者追蹤標籤與分工統計樣式 */
+    .mm-author-tag {
+      display: none;
+      margin-top: 5px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.3;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    body.show-author-tags .mm-author-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .mm-author-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .mm-node.author-focus-dim {
+      opacity: 0.16 !important;
+      filter: grayscale(75%);
+    }
+    .mm-node.author-focus-hit {
+      outline: 3.5px solid #fde047 !important;
+      outline-offset: 3px;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.65) !important;
+    }
+    .author-stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .author-stats-table th, .author-stats-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .author-stats-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: bold;
+    }
+    .author-bar-bg {
+      width: 100%;
+      min-width: 80px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .author-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+    }
+    .author-detail-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .author-node-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .author-node-chip {
+      padding: 3px 9px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .author-node-chip:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
   </style>
 </head>
 <body class="bg-dark">
@@ -819,7 +918,7 @@
         <button type="button" id="btn_open_firebase_wizard" class="btn btn-sm" style="background:#334155;">🔧 Firebase 連線精靈與一鍵打包</button>
         <div id="home_lang_dd" class="flag-dd"></div>
       </div>
-      <h1 id="home_title_h1">🧠 心智圖教學記憶工具（線上協作版 v2.0）</h1>
+      <h1 id="home_title_h1">🧠 心智圖教學記憶工具（線上協作版 v2.1）</h1>
       <p class="home-sub">支援 GitHub Pages + Firebase 即時共編（4小組＋全班大群組）｜離線單機一樣完整可用</p>
 
       <!-- ☁️ 線上協作大廳 -->
@@ -918,6 +1017,9 @@
     <span id="pill_cloud_status" class="status-pill cloud-synced" style="display:none; cursor:default;">☁️ 已同步</span>
     <span id="pill_presence" class="status-pill" style="display:none; cursor:default; background:rgba(15,23,42,0.88);">🟢 1人在線</span>
     <button id="pill_admin_tools" class="status-pill admin-pill" style="display:none;" title="最高管理員：名單設定、派發至4組、彙整4組成果">👑 房主工具</button>
+    <button id="pill_show_authors" class="status-pill" title="在每個節點下方顯示／隱藏建立者與修改者姓名">🏷️ 作者：關</button>
+    <button id="pill_author_stats" class="status-pill" style="background:linear-gradient(45deg,#0284c7,#2563eb);" title="查看每位學生新增／修改的節點數量與貢獻清單">📊 分工統計</button>
+    <button id="pill_author_filter_clear" class="status-pill relation-active" style="display:none;" title="點擊取消作者高亮篩選">✕ 取消作者篩選</button>
     <button id="pill_bind_folder" class="status-pill" style="display:none;"></button>
     <button id="pill_drag_mode" class="status-pill" title="切換自由移動或改掛層級">拖曳：自由移動</button>
     <button id="pill_export_scope" class="status-pill" title="切換匯出範圍：全部／僅選取節點與子樹">匯出：全部</button>
@@ -1065,7 +1167,7 @@
     <div id="bottom_right_bar">
       <button id="btn_zoom_indicator" title="目前畫布比例（點擊重設為 100% 並置中）">100%</button>
       <button id="btn_quick_palette" title="切換畫布底圖與節點配色主題">🎨 配色：深色簡報</button>
-      <div id="attribution">線上協作版 v2.0｜改編自 <a href="https://kentxchang.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:#ffd54f;text-decoration:none;font-weight:bold;">阿剛老師</a> &amp; excelpython185</div>
+      <div id="attribution">線上協作版 v2.1｜改編自 <a href="https://kentxchang.blogspot.com/" target="_blank" rel="noopener noreferrer" style="color:#ffd54f;text-decoration:none;font-weight:bold;">阿剛老師</a> &amp; excelpython185</div>
     </div>
   </div>
 
@@ -1255,6 +1357,26 @@
           <button type="button" id="btn_close_roster_admin" class="btn">關閉</button>
           <button type="button" id="btn_save_roster_rooms" class="btn btn-success">🚀 儲存名單並同步雲端 5 個房間</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== 彈窗：學生分工與貢獻統計（v2.1） ===== -->
+  <div id="author_stats_modal" class="modal-overlay">
+    <div class="modal-content" style="max-width:780px;">
+      <h2>📊 學生分工與貢獻統計</h2>
+      <p id="author_stats_subtitle" class="modal-subtitle">統計目前心智圖各成員建立與修改的節點數（不含中心主題；點選「高亮」可在畫布聚焦該成員的作品）。</p>
+      <div class="modal-body">
+        <div id="author_stats_summary"></div>
+        <div id="author_stats_details"></div>
+      </div>
+      <div class="modal-buttons" style="justify-content:space-between;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btn_export_author_csv" class="btn btn-success">📥 匯出分工紀錄 CSV</button>
+          <button type="button" id="btn_stats_toggle_tags" class="btn btn-primary">🏷️ 切換畫布顯示作者</button>
+        </div>
+        <button type="button" id="btn_close_author_stats" class="btn">關閉</button>
       </div>
     </div>
   </div>
@@ -1797,6 +1919,10 @@ service cloud.firestore {
   let lastSyncedMetaStr = '';
   let cloudSyncTimer = null;
   let isApplyingRemote = false;
+  const STORAGE_KEY_SHOW_AUTHORS = 'mindmap_show_authors_v21';
+  let showAuthorTags = localStorage.getItem(STORAGE_KEY_SHOW_AUTHORS) === 'on';
+  let authorFilterEmail = '';
+  const AUTHOR_BADGE_COLORS = ['#38bdf8', '#f472b6', '#4ade80', '#facc15', '#c084fc', '#fb923c', '#2dd4bf', '#f87171', '#a3e635', '#818cf8'];
 
   // ==================== 多國語系精簡核心 ====================
   const LANG_ORDER = [["auto","🌐"],["zh-TW","🇹🇼"],["zh-CN","🇨🇳"],["en","🇺🇸"],["ja","🇯🇵"],["ko","🇰🇷"]];
@@ -1997,6 +2123,228 @@ service cloud.firestore {
   }
 
   // ==================== 資料結構與扁平化轉換（供雲端欄位級同步） ====================
+
+  // ==================== v2.1 學生作者追蹤與分工統計工具 ====================
+  function getCurrentActor() {
+    if (currentUser && currentUser.email) {
+      const email = currentUser.email.toLowerCase();
+      const name = (currentUser.displayName || email.split('@')[0]).trim();
+      return { name, email };
+    }
+    return { name: '單機使用者', email: 'local' };
+  }
+
+  function stampNodeAuthor(node, isNew = false) {
+    if (!node || !node.data) return;
+    const actor = getCurrentActor();
+    const now = Date.now();
+    if (isNew || !node.data.createdByEmail) {
+      node.data.createdByName = actor.name;
+      node.data.createdByEmail = actor.email;
+      node.data.createdAt = now;
+    }
+    node.data.updatedByName = actor.name;
+    node.data.updatedByEmail = actor.email;
+    node.data.updatedAt = now;
+  }
+
+  function getAuthorColor(key) {
+    const str = String(key || 'unknown');
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+    return AUTHOR_BADGE_COLORS[Math.abs(h) % AUTHOR_BADGE_COLORS.length];
+  }
+
+  function formatShortTime(ts) {
+    if (!ts) return '';
+    try {
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    } catch (_) { return ''; }
+  }
+
+  function applyShowAuthorTagsUI(notify = false) {
+    document.body.classList.toggle('show-author-tags', showAuthorTags);
+    const pill = $('pill_show_authors');
+    if (pill) {
+      pill.textContent = showAuthorTags ? '🏷️ 作者：開' : '🏷️ 作者：關';
+      pill.classList.toggle('teach-active', showAuthorTags);
+    }
+    try { localStorage.setItem(STORAGE_KEY_SHOW_AUTHORS, showAuthorTags ? 'on' : 'off'); } catch (_) {}
+    if (rootData) layoutAndDraw();
+    if (notify) showNotification(showAuthorTags ? '🏷️ 已在每個節點下方顯示學生作者姓名' : '已隱藏節點作者標籤');
+  }
+
+  function setAuthorFilter(email, displayName = '') {
+    authorFilterEmail = email || '';
+    const clrBtn = $('pill_author_filter_clear');
+    if (authorFilterEmail) {
+      clrBtn.style.display = 'inline-block';
+      clrBtn.textContent = `✕ 取消篩選：${displayName || authorFilterEmail}`;
+      if (!showAuthorTags) { showAuthorTags = true; applyShowAuthorTagsUI(false); }
+      showNotification(`🔦 已高亮顯示「${displayName || authorFilterEmail}」參與的節點`);
+    } else {
+      clrBtn.style.display = 'none';
+    }
+    renderAll();
+  }
+
+  function collectAuthorStats() {
+    const map = new Map();
+    let totalNodes = 0;
+    let untrackedNodes = 0;
+    function ensureEntry(email, name) {
+      const k = (email || name || 'unknown').toLowerCase();
+      if (!map.has(k)) {
+        map.set(k, { key: k, email: email || '', name: name || email || '未記錄', createdNodes: [], editedNodes: [], mediaCount: 0 });
+      }
+      const entry = map.get(k);
+      if (name && (!entry.name || entry.name === entry.email)) entry.name = name;
+      return entry;
+    }
+    (function walk(n) {
+      if (n.depth > 0) {
+        totalNodes++;
+        const d = n.data || {};
+        const hasCreator = !!(d.createdByEmail || d.createdByName);
+        const hasUpdater = !!(d.updatedByEmail || d.updatedByName);
+        const hasRich = !!(d.image || d.imageMediaId || d.audio || d.audioMediaId || (d.note && d.note.trim()));
+        if (!hasCreator && !hasUpdater) {
+          untrackedNodes++;
+        } else {
+          if (hasCreator) {
+            const c = ensureEntry(d.createdByEmail, d.createdByName);
+            c.createdNodes.push(n);
+            if (hasRich) c.mediaCount++;
+          }
+          if (hasUpdater) {
+            const u = ensureEntry(d.updatedByEmail, d.updatedByName);
+            const cKey = (d.createdByEmail || d.createdByName || '').toLowerCase();
+            if (!hasCreator || u.key !== cKey) {
+              u.editedNodes.push(n);
+            }
+          }
+        }
+      }
+      n.children.forEach(walk);
+    })(rootData);
+    const list = Array.from(map.values()).sort((a, b) => (b.createdNodes.length + b.editedNodes.length) - (a.createdNodes.length + a.editedNodes.length));
+    return { list, totalNodes, untrackedNodes };
+  }
+
+  function openAuthorStatsModal() {
+    if (!rootData) return;
+    const { list, totalNodes, untrackedNodes } = collectAuthorStats();
+    const roomTitle = currentRoomMeta ? currentRoomMeta.roomName : (rootData.data.rawTopic || '目前心智圖');
+    $('author_stats_subtitle').textContent = `目前心智圖：「${roomTitle}」｜共 ${totalNodes} 個子節點${untrackedNodes ? `（其中 ${untrackedNodes} 個為舊版或範本預設節點，無作者記錄）` : ''}。`;
+
+    const sumEl = $('author_stats_summary');
+    const detEl = $('author_stats_details');
+    sumEl.innerHTML = '';
+    detEl.innerHTML = '';
+
+    if (list.length === 0) {
+      sumEl.innerHTML = '<div class="hint-box">目前尚未有帶作者記錄的新增節點。只要成員登入後新增或修改任意節點，這裡就會自動統計每位學生的分工貢獻！</div>';
+      openModal('author_stats_modal');
+      return;
+    }
+
+    const totalCreated = list.reduce((acc, it) => acc + it.createdNodes.length, 0) || 1;
+    let tblHtml = `<table class="author-stats-table">
+      <thead><tr>
+        <th>成員姓名／信箱</th>
+        <th style="width:86px;text-align:center;">新增節點</th>
+        <th style="width:86px;text-align:center;">協助修改</th>
+        <th style="width:92px;text-align:center;">圖／音／註</th>
+        <th style="width:140px;">新增占比</th>
+        <th style="width:100px;text-align:center;">畫布定位</th>
+      </tr></thead><tbody>`;
+    list.forEach(it => {
+      const pct = Math.round((it.createdNodes.length / totalCreated) * 100);
+      const col = getAuthorColor(it.key);
+      tblHtml += `<tr>
+        <td><span class="mm-author-dot" style="background:${col};margin-right:6px;"></span><strong>${escapeHtml(it.name)}</strong><div style="font-size:11px;color:#64748b;">${escapeHtml(it.email)}</div></td>
+        <td style="text-align:center;font-weight:bold;color:#0f172a;">${it.createdNodes.length}</td>
+        <td style="text-align:center;color:#475569;">${it.editedNodes.length}</td>
+        <td style="text-align:center;color:#0369a1;">${it.mediaCount}</td>
+        <td><div style="display:flex;align-items:center;gap:6px;"><div class="author-bar-bg"><div class="author-bar-fill" style="width:${pct}%;background:${col};"></div></div><span style="font-size:12px;min-width:34px;">${pct}%</span></div></td>
+        <td style="text-align:center;"><button type="button" class="btn btn-primary btn-sm" data-filter-email="${escapeHtml(it.key)}" data-filter-name="${escapeHtml(it.name)}">🔦 高亮</button></td>
+      </tr>`;
+    });
+    tblHtml += '</tbody></table>';
+    sumEl.innerHTML = tblHtml;
+
+    sumEl.querySelectorAll('[data-filter-email]').forEach(btn => {
+      btn.onclick = () => {
+        closeModal('author_stats_modal');
+        setAuthorFilter(btn.dataset.filterEmail, btn.dataset.filterName);
+      };
+    });
+
+    list.forEach(it => {
+      const col = getAuthorColor(it.key);
+      const card = document.createElement('div');
+      card.className = 'author-detail-card';
+      card.innerHTML = `<div style="font-weight:bold;font-size:13.5px;color:#0f172a;"><span class="mm-author-dot" style="background:${col};margin-right:6px;"></span>${escapeHtml(it.name)}（新增 ${it.createdNodes.length} 個${it.editedNodes.length ? `、協助修改 ${it.editedNodes.length} 個` : ''}）</div>`;
+      const chips = document.createElement('div');
+      chips.className = 'author-node-chips';
+      const combined = [
+        ...it.createdNodes.map(n => ({ n, tag: '＋' })),
+        ...it.editedNodes.map(n => ({ n, tag: '✎' }))
+      ];
+      combined.forEach(({ n, tag }) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'author-node-chip';
+        const extras = (n.data.image || n.data.imageMediaId ? '🖼️' : '') + (n.data.audio || n.data.audioMediaId ? '🔊' : '') + (n.data.note ? '📝' : '');
+        chip.textContent = `${tag} ${n.data.rawTopic}${extras ? ' ' + extras : ''}`;
+        chip.title = '點擊跳轉至此節點';
+        chip.onclick = () => {
+          closeModal('author_stats_modal');
+          let p = n.parent; while (p) { p.expanded = true; p = p.parent; }
+          selectNode(n.id);
+          renderAll();
+          centerOnNode(n);
+        };
+        chips.appendChild(chip);
+      });
+      card.appendChild(chips);
+      detEl.appendChild(card);
+    });
+
+    openModal('author_stats_modal');
+  }
+
+  function exportAuthorStatsCSV() {
+    if (!rootData) return;
+    const rows = [['節點路徑', '節點文字', '建立者姓名', '建立者信箱', '建立時間', '最後修改者', '修改者信箱', '最後修改時間', '含註解', '含圖片', '含錄音']];
+    const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    (function walk(n, path) {
+      const curPath = path.concat([n.data.rawTopic]);
+      if (n.depth > 0) {
+        const d = n.data || {};
+        rows.push([
+          curPath.join(' > '),
+          d.rawTopic || '',
+          d.createdByName || '',
+          d.createdByEmail || '',
+          formatShortTime(d.createdAt),
+          d.updatedByName || '',
+          d.updatedByEmail || '',
+          formatShortTime(d.updatedAt),
+          d.note && d.note.trim() ? '是' : '',
+          (d.image || d.imageMediaId) ? '是' : '',
+          (d.audio || d.audioMediaId) ? '是' : ''
+        ]);
+      }
+      n.children.forEach(c => walk(c, curPath));
+    })(rootData, []);
+    const fname = sanitizeFileName((currentRoomMeta?.roomName || rootData.data.rawTopic || '心智圖')) + '_學生分工紀錄.csv';
+    triggerDownload(new Blob(['\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), fname);
+    showNotification('📥 已匯出學生分工紀錄 CSV（可用 Excel 直接開啟）');
+  }
+
   function stripHtml(html) {
     const div = document.createElement('div');
     div.innerHTML = html || '';
@@ -2031,6 +2379,12 @@ service cloud.firestore {
         fontLarge: !!d.fontLarge,
         groupBox: !!d.groupBox,
         groupLabel: d.groupLabel || '',
+        createdByName: d.createdByName || '',
+        createdByEmail: d.createdByEmail || '',
+        createdAt: d.createdAt || 0,
+        updatedByName: d.updatedByName || '',
+        updatedByEmail: d.updatedByEmail || '',
+        updatedAt: d.updatedAt || 0,
         offset: (d.offset && typeof d.offset.x === 'number' && typeof d.offset.y === 'number')
           ? { x: d.offset.x, y: d.offset.y } : { x: 0, y: 0 }
       },
@@ -2416,6 +2770,8 @@ service cloud.firestore {
     currentRoomMeta = null;
     lastSyncedFlat = null;
     remoteEditors.clear();
+    authorFilterEmail = '';
+    if ($('pill_author_filter_clear')) $('pill_author_filter_clear').style.display = 'none';
     $('pill_cloud_status').style.display = 'none';
     $('pill_presence').style.display = 'none';
     $('pill_admin_tools').style.display = 'none';
@@ -3029,6 +3385,14 @@ service cloud.firestore {
     if (d.image && d.imageInline) {
       html += '<div class="jm-inline-img-wrap"><img class="jm-inline-img" data-action="image" src="' + escapeHtml(d.image) + '" alt="節點圖片"></div>';
     }
+    if (node.depth > 0 && (d.createdByName || d.updatedByName)) {
+      const cName = d.createdByName || d.updatedByName;
+      const uName = d.updatedByName;
+      const colKey = (d.createdByEmail || d.updatedByEmail || cName).toLowerCase();
+      const col = getAuthorColor(colKey);
+      const labelTxt = (uName && uName !== cName) ? `${cName} ✎ ${uName}` : cName;
+      html += `<div><span class="mm-author-tag"><span class="mm-author-dot" style="background:${col}"></span>${escapeHtml(labelTxt)}</span></div>`;
+    }
     return html;
   }
 
@@ -3050,6 +3414,21 @@ service cloud.firestore {
         if (sel && !(isDescendant(sel, node) || isDescendant(node, sel))) el.classList.add('spotlight-dim');
       }
       el.dataset.id = node.id;
+      const nd = node.data;
+      if (nd.createdByName || nd.updatedByName) {
+        const tipParts = [];
+        if (nd.createdByName) tipParts.push(`建立：${nd.createdByName}${nd.createdAt ? ' (' + formatShortTime(nd.createdAt) + ')' : ''}`);
+        if (nd.updatedByName && (nd.updatedByName !== nd.createdByName || nd.updatedAt !== nd.createdAt)) {
+          tipParts.push(`修改：${nd.updatedByName}${nd.updatedAt ? ' (' + formatShortTime(nd.updatedAt) + ')' : ''}`);
+        }
+        el.title = tipParts.join('｜');
+      }
+      if (authorFilterEmail && node.depth > 0) {
+        const cKey = (nd.createdByEmail || nd.createdByName || '').toLowerCase();
+        const uKey = (nd.updatedByEmail || nd.updatedByName || '').toLowerCase();
+        if (cKey === authorFilterEmail || uKey === authorFilterEmail) el.classList.add('author-focus-hit');
+        else el.classList.add('author-focus-dim');
+      }
       const baseColor = node.data.customColor || LEVEL_COLORS[Math.min(node.depth, LEVEL_COLORS.length - 1)];
       if (shape !== 'underline') {
         el.style.backgroundColor = baseColor;
@@ -3511,6 +3890,7 @@ service cloud.firestore {
       topic: '新節點',
       direction: dir
     }, parent, parent.depth + 1);
+    stampNodeAuthor(child, true);
     parent.children.push(child);
     parent.expanded = true;
     selectedId = child.id;
@@ -3528,6 +3908,7 @@ service cloud.firestore {
       topic: '新節點',
       direction: cur.direction
     }, cur.parent, cur.depth);
+    stampNodeAuthor(sib, true);
     cur.parent.children.splice(idx + 1, 0, sib);
     selectedId = sib.id;
     renderAll();
@@ -3591,6 +3972,7 @@ service cloud.firestore {
       const next = val || '未命名節點';
       if (node.data.rawTopic !== next) {
         node.data.rawTopic = next;
+        stampNodeAuthor(node, false);
         renameNodeAudioIfBound(node).then(() => { renderAll(); pushHistory(); });
       }
     }
@@ -3654,7 +4036,7 @@ service cloud.firestore {
     const node = nodeMap.get(ctxTargetNodeId);
     if (!node) return;
     if (masteryBtn) { node.data.mastery = masteryBtn.dataset.mastery; renderAll(); pushHistory(); hideContextMenu(); return; }
-    if (dot) { node.data.customColor = dot.dataset.color; renderAll(); pushHistory(); hideContextMenu(); return; }
+    if (dot) { node.data.customColor = dot.dataset.color; stampNodeAuthor(node, false); renderAll(); pushHistory(); hideContextMenu(); return; }
     if (!item) return;
     const act = item.dataset.ctx;
     if (act.startsWith('shape-')) setCurrentLevelShape(act.replace('shape-', ''), true);
@@ -3768,7 +4150,7 @@ service cloud.firestore {
       else if (action === 'attachment') openAttachmentFromNode(nid);
       else if (action === 'image') openImageDisplayModal(nid);
       else if (action === 'audio') openAudioModal(nid);
-      else if (action === 'taskcheck' && node) { node.data.taskDone = !node.data.taskDone; playTone(node.data.taskDone ? 'insert' : 'tab'); renderAll(); pushHistory(); }
+      else if (action === 'taskcheck' && node) { node.data.taskDone = !node.data.taskDone; stampNodeAuthor(node, false); playTone(node.data.taskDone ? 'insert' : 'tab'); renderAll(); pushHistory(); }
       return;
     }
 
@@ -4214,7 +4596,8 @@ service cloud.firestore {
           const n = nodeMap.get(activeModalNodeId);
           if (n) {
             n.data.audio = reader.result;
-            n.data.audioMediaId = ''; // 標記需重新上傳雲端
+            n.data.audioMediaId = '';
+            stampNodeAuthor(n, false); // 標記需重新上傳雲端
             $('audio_player').src = reader.result;
             $('audio_player_box').style.display = 'block';
             if (workDirHandle) autoSaveAudioToWorkDir(n, blob).then(() => { renderAll(); pushHistory(); });
@@ -4444,7 +4827,7 @@ service cloud.firestore {
     const g = $('icon_grid'); g.innerHTML = '';
     DEFAULT_ICONS.forEach(ic => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'icon-choice'; b.textContent = ic;
-      b.onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.icon = ic; renderAll(); pushHistory(); } closeModal('icon_modal_overlay'); };
+      b.onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.icon = ic; stampNodeAuthor(n, false); renderAll(); pushHistory(); } closeModal('icon_modal_overlay'); };
       g.appendChild(b);
     });
   }
@@ -4606,6 +4989,13 @@ service cloud.firestore {
     $('btn_dispatch_to_4').onclick = dispatchCurrentMapTo4Groups;
     $('btn_merge_from_4').onclick = merge4GroupsIntoCurrentMap;
     $('room_switcher').onchange = (e) => { if (e.target.value && e.target.value !== currentRoomId) enterCloudRoom(e.target.value); };
+    $('pill_show_authors').onclick = () => { playTone('toggle'); showAuthorTags = !showAuthorTags; applyShowAuthorTagsUI(true); };
+    $('pill_author_stats').onclick = () => { playTone('click'); openAuthorStatsModal(); };
+    $('pill_author_filter_clear').onclick = () => { playTone('click'); setAuthorFilter(''); };
+    $('btn_close_author_stats').onclick = () => closeModal('author_stats_modal');
+    $('btn_export_author_csv').onclick = exportAuthorStatsCSV;
+    $('btn_stats_toggle_tags').onclick = () => { showAuthorTags = !showAuthorTags; applyShowAuthorTagsUI(true); };
+    applyShowAuthorTagsUI(false);
 
     // 浮動按鈕零延遲提示
     const tipEl = $('instant_tooltip');
@@ -4722,7 +5112,7 @@ service cloud.firestore {
           if (file && n) {
             e.preventDefault();
             compressImageFile(file, (dataUrl) => {
-              n.data.image = dataUrl; n.data.imageMediaId = ''; n.data.imageInline = true;
+              n.data.image = dataUrl; n.data.imageMediaId = ''; n.data.imageInline = true; stampNodeAuthor(n, false);
               renderAll(); pushHistory(); showNotification('🖼️ 已貼上圖片至「' + n.data.rawTopic + '」');
             });
           }
@@ -4996,26 +5386,26 @@ service cloud.firestore {
 
     // 圖標、註解、連結、附件、圖片、MD 匯入、簡報
     $('btn_add_icon').onclick = () => { activeModalNodeId = selectedId; $('custom_icon_input').value = (nodeMap.get(selectedId)?.data.icon) || ''; openModal('icon_modal_overlay'); };
-    $('btn_apply_custom_icon').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.icon = $('custom_icon_input').value.trim(); renderAll(); pushHistory(); } closeModal('icon_modal_overlay'); };
+    $('btn_apply_custom_icon').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.icon = $('custom_icon_input').value.trim(); stampNodeAuthor(n, false); renderAll(); pushHistory(); } closeModal('icon_modal_overlay'); };
     $('btn_clear_icon').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.icon = ''; renderAll(); pushHistory(); } closeModal('icon_modal_overlay'); };
     $('btn_cancel_icon').onclick = () => closeModal('icon_modal_overlay');
 
     $('btn_add_note').onclick = () => openNoteEditModal(selectedId);
-    $('btn_save_note').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.note = $('note_textarea').value; renderAll(); pushHistory(); } closeModal('note_edit_modal_overlay'); };
+    $('btn_save_note').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.note = $('note_textarea').value; stampNodeAuthor(n, false); renderAll(); pushHistory(); } closeModal('note_edit_modal_overlay'); };
     $('btn_clear_note').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.note = ''; renderAll(); pushHistory(); } closeModal('note_edit_modal_overlay'); };
     $('btn_cancel_note').onclick = () => closeModal('note_edit_modal_overlay');
     $('btn_close_note_view').onclick = () => closeModal('note_view_modal_overlay');
     $('btn_switch_to_edit_note').onclick = () => { closeModal('note_view_modal_overlay'); openNoteEditModal(activeModalNodeId); };
 
     $('btn_add_link').onclick = () => { activeModalNodeId = selectedId; $('link_url_input').value = (nodeMap.get(selectedId)?.data.link) || ''; openModal('link_modal_overlay'); };
-    $('btn_save_link').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.link = sanitizeUrl($('link_url_input').value); renderAll(); pushHistory(); } closeModal('link_modal_overlay'); };
+    $('btn_save_link').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.link = sanitizeUrl($('link_url_input').value); stampNodeAuthor(n, false); renderAll(); pushHistory(); } closeModal('link_modal_overlay'); };
     $('btn_clear_link').onclick = () => { const n = nodeMap.get(activeModalNodeId); if (n) { n.data.link = ''; renderAll(); pushHistory(); } closeModal('link_modal_overlay'); };
     $('btn_cancel_link').onclick = () => closeModal('link_modal_overlay');
 
     $('btn_add_attachment').onclick = () => { const n = nodeMap.get(selectedId); if (!n) return; activeModalNodeId = n.id; $('attachment_target_label').textContent = '節點：' + n.data.rawTopic; renderAttachmentEditList(n); openModal('attachment_modal_overlay'); };
     $('btn_pick_local_file').onclick = () => $('attachment_file_picker').click();
     $('attachment_file_picker').onchange = (e) => { const f = e.target.files[0]; if (f) { $('attachment_path_input').value = './' + f.name; if (!$('attachment_name_input').value) $('attachment_name_input').value = f.name; } e.target.value = ''; };
-    $('btn_add_attachment_item').onclick = () => { const n = nodeMap.get(activeModalNodeId), p = sanitizeAttachmentUrl($('attachment_path_input').value); if (!n || !p) return; n.data.attachments.push({ name: $('attachment_name_input').value.trim() || p.split('/').pop(), path: p }); $('attachment_path_input').value = ''; $('attachment_name_input').value = ''; renderAll(); renderAttachmentEditList(n); pushHistory(); };
+    $('btn_add_attachment_item').onclick = () => { const n = nodeMap.get(activeModalNodeId), p = sanitizeAttachmentUrl($('attachment_path_input').value); if (!n || !p) return; n.data.attachments.push({ name: $('attachment_name_input').value.trim() || p.split('/').pop(), path: p }); stampNodeAuthor(n, false); $('attachment_path_input').value = ''; $('attachment_name_input').value = ''; renderAll(); renderAttachmentEditList(n); pushHistory(); };
     $('btn_close_attachment').onclick = () => closeModal('attachment_modal_overlay');
     $('btn_close_attachment_open').onclick = () => closeModal('attachment_open_modal_overlay');
     $('btn_manage_attachments_from_open').onclick = () => { closeModal('attachment_open_modal_overlay'); const n = nodeMap.get(activeModalNodeId); if (n) { renderAttachmentEditList(n); openModal('attachment_modal_overlay'); } };
@@ -5039,7 +5429,7 @@ service cloud.firestore {
     };
     $('btn_save_image_url').onclick = () => {
       const n = nodeMap.get(activeModalNodeId);
-      if (n) { n.data.image = tempImageData; n.data.imageMediaId = ''; n.data.imageInline = $('image_inline_checkbox').checked; renderAll(); pushHistory(); }
+      if (n) { n.data.image = tempImageData; n.data.imageMediaId = ''; n.data.imageInline = $('image_inline_checkbox').checked; stampNodeAuthor(n, false); renderAll(); pushHistory(); }
       closeModal('image_url_modal_overlay');
     };
     $('btn_clear_image').onclick = () => {
